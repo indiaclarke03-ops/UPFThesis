@@ -32,7 +32,7 @@ export const GLOSSARY: Record<string, { term: string; def: string }> = {
   },
   parent: {
     term: 'Parent group',
-    def: 'The company that ultimately owns the borrower. Many borrowers are local subsidiaries or bottlers, so money is added up by parent group (82 in total).',
+    def: 'The company that ultimately owns the borrower. Many borrowers are local subsidiaries or bottlers, so money is added up by parent group (82 in total). Coca-Cola bottlers are separately owned but work under franchise, so they are grouped as one ‘Coca-Cola system’.',
   },
   intermediated: {
     term: 'Intermediated lending',
@@ -56,7 +56,7 @@ export const GLOSSARY: Record<string, { term: string; def: string }> = {
   },
   ci: {
     term: '95% confidence interval',
-    def: 'The range of values the data are consistent with. If it includes zero, the test cannot tell the effect apart from no effect at all.',
+    def: 'The range of values the data are consistent with. If it includes zero, the test cannot tell the effect apart from no effect, but it cannot rule out a real change either.',
   },
   coi: {
     term: 'Institutional conflict of interest',

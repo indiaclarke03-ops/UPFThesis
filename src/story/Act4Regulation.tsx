@@ -175,7 +175,7 @@ export default function Act4Regulation({ data }: { data: SiteData }) {
         <div className="kicker">The result</div>
         <p className="result-statement">
           No evidence that public lending to UPF manufacturers changed after binding regulation. The estimate is positive but not
-          statistically significant, so the test fails to reject the null of no effect.
+          statistically significant, so the test fails to reject the null of no effect. It cannot rule out a change either: the result is inconclusive.
           <Info id="did_main" />
         </p>
         <div className="result-stats tabular">
@@ -261,7 +261,7 @@ export default function Act4Regulation({ data }: { data: SiteData }) {
               robust evidence of an effect either way. That is why the site reports the null and its interval, not a size.
             </p>
             <ul>
-              <li><b>A short “before”.</b> The lending data start in 2010, so the pre-period is only three years.</li>
+              <li><b>A short “before”.</b> The lending data start in 2010, so the pre-period is only three years, and the binding group’s average is driven by a spike in 2012.</li>
               <li><b>52 countries.</b> Countries that regulated before the window are left out, which limits the test’s power.</li>
               <li><b>Association, not cause.</b> The test, like the thesis, measures association, not causal effects.</li>
               <li><b>Read the sign and the interval, never a percentage.</b> Most country-periods have no Tier 1 money, so the size of a log effect depends on the units chosen.</li>

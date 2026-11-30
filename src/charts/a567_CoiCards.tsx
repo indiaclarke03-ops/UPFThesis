@@ -26,16 +26,16 @@ function host(u: string) {
   }
 }
 
-export function CoiCards({ firms, withoutYildiz }: { firms: Firm[]; withoutYildiz: boolean }) {
+export function CoiCards({ firms, withoutSens }: { firms: Firm[]; withoutSens: boolean }) {
   return (
     <div className="a567-cards">
       {firms.map((f) => {
-        const isY = f.parent === 'Yildiz Holding (Ulker/pladis)'
+        const isY = f.parent === 'Coca-Cola system'
         const ev =
           cleanEvidence(f.evidence) ||
           (f.grade === 3 ? `Graded 3 because the group appears as a party in ${f.n_lawsuits} lawsuit${f.n_lawsuits === 1 ? '' : 's'} against health regulation in the Lighthouse Reports dataset.` : '')
         return (
-          <article key={f.parent} className={`a567-card ${isY && withoutYildiz ? 'is-out' : ''}`}>
+          <article key={f.parent} className={`a567-card ${isY && withoutSens ? 'is-out' : ''}`}>
             <header>
               <span className="a567-grade" style={{ background: gradeColor[f.grade] }}>
                 {f.grade}

@@ -111,7 +111,10 @@ exact("H3 levels", "do §4d", (R["h3_did_levels"]["value"], R["h3_did_levels"]["
 share("Binding share (core T1 deals with a country)", "Methods v7", C["binding_share"], 52.1)
 # --- H4
 share("H4 COI share", "do §6", C["coi_share"], 42.8)
-share("H4 COI share without Yıldız", "do §6", C["coi_share_without_yildiz"], 32.2)
+share("H4 COI share, Coca-Cola bottlers graded on own conduct", "thesis Part VII (Draft 8)", C["coi_share_cc_own"], 26.8)
+share("H4 COI share without Yıldız (site-only check)", "do §6", C["coi_share_without_yildiz"], 32.2)
+share("Top five countries' share of ALL Tier 1 money ('39%', 39.35 unrounded)", "thesis Part IV (Draft 8)",
+      sum(x["usd_m"] for x in C["top_countries"][:5]) / C["t1_core_usd_m"], 39.35)
 money("Nine groups graded ≥2", "do §6", C["coi_groups_ge2_usd_m"], 2754.2)
 exact("  number of groups graded ≥2", "do §6", len(C["coi_groups_ge2"]), 9)
 for g, v in {"0": 3678.3, "2": 1665.3, "3": 1089.0}.items():

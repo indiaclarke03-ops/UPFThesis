@@ -478,8 +478,8 @@ export default function Methods() {
             <p>
               A group graded 2 or 3 gets a <Term id="coi">conflict-of-interest</Term> flag, following the WHO’s approach to institutional
               conflicts of interest in nutrition (EB142/23): a flag signals risk, not proof of improper conduct.{' '}
-              {(c.coi_share * 100).toFixed(1)}% of Tier 1 money went to flagged groups ({(c.coi_share_without_yildiz * 100).toFixed(1)}% without
-              Yıldız, whose grade rests on its UK arm pladis while its deals are mostly in Turkey).
+              {(c.coi_share * 100).toFixed(1)}% of Tier 1 money went to flagged groups ({(c.coi_share_cc_own * 100).toFixed(1)}% if Coca-Cola
+              bottlers are graded on their own conduct rather than as one Coca-Cola system; the thesis reports both).
             </p>
           </section>
 

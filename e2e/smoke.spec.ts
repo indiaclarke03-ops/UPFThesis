@@ -17,12 +17,12 @@ for (const r of ROUTES) {
   })
 }
 
-test('42.8% never appears without 32.2%', async ({ page }) => {
+test('42.8% never appears without 26.8%', async ({ page }) => {
   for (const r of ['#/', '?present=1#/']) {
     await page.goto(r)
     await page.waitForLoadState('networkidle')
     const text = await page.evaluate(() => document.body.innerText)
-    if (text.includes('42.8%')) expect(text).toContain('32.2%')
+    if (text.includes('42.8%')) expect(text).toContain('26.8%')
   }
 })
 

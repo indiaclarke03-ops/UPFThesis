@@ -79,7 +79,7 @@ Every headline number on the site has an ⓘ provenance tooltip (`src/lib/proven
 pipeline/    export_site_data.py, check_numbers.py, requirements.txt
 public/data/ generated, public-safe JSON
 src/story/   Act0Hero … Act7Close (scroll story)
-src/explore/ filter bar, linked views, deal table, Ask-the-data dropdown (33 questions)
+src/explore/ filter bar, linked views, deal table, Ask-the-data dropdown (54 questions)
 src/charts/  reusable D3 components
 src/pages/   Methods, Scenarios, Country, Firm, Present
 src/lib/     aggregate.ts, data.ts, format.ts, provenance.ts, tokens.ts

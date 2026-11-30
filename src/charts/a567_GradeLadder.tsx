@@ -14,6 +14,8 @@ import { useReducedMotion, useSize } from '../lib/hooks'
 import { gradeColor, gradeLabel, motion } from '../lib/tokens'
 
 export const YILDIZ = 'Yildiz Holding (Ulker/pladis)'
+/** The group the thesis's sensitivity check re-grades (Draft 8: Coca-Cola bottlers graded on their own conduct). */
+export const SENS = 'Coca-Cola system'
 
 interface Node extends d3.SimulationNodeDatum {
   f: Firm
@@ -24,14 +26,14 @@ interface Node extends d3.SimulationNodeDatum {
 
 export function GradeLadder({
   firms,
-  withoutYildiz = false,
+  withoutSens = false,
   focus = 'all',
   height: hProp,
 }: {
   firms: Firm[]
-  withoutYildiz?: boolean
-  /** 'all' | 'coi' (dim grade 0) | 'yildiz' (spotlight Yıldız) */
-  focus?: 'all' | 'coi' | 'yildiz'
+  withoutSens?: boolean
+  /** 'all' | 'coi' (dim grade 0) | 'sens' (spotlight the Coca-Cola system) */
+  focus?: 'all' | 'coi' | 'sens'
   height?: number
 }) {
   const [ref, { width }] = useSize<HTMLDivElement>()
@@ -120,7 +122,7 @@ export function GradeLadder({
                 const all = d3.sum(firms, (f) => f.t1)
                 const rung = d3.sum(counts[g], (f) => f.t1)
                 const hot = g >= 2
-                const lit = focus === 'all' || (focus === 'coi' && hot) || (focus === 'yildiz' && g === 2)
+                const lit = focus === 'all' || (focus === 'coi' && hot) || (focus === 'sens' && g === 3)
                 return (
                   <g opacity={lit ? 1 : 0.35} style={{ transition: 'opacity 500ms' }}>
                     <text x={width - 8} y={rowY(g)} dy={phone ? '0.1em' : '-0.05em'} textAnchor="end" fontFamily="var(--serif)" fontSize={phone ? 18 : 28} fontWeight={700} fill={hot ? '#7A2A22' : '#5E6472'}>
@@ -142,9 +144,9 @@ export function GradeLadder({
           {/* nodes */}
           <g transform={`translate(${margin.left},0)`}>
             {nodes.map((n, i) => {
-              const isY = n.f.parent === YILDIZ
-              const demoted = withoutYildiz && isY
-              const dim = (focus === 'coi' && n.f.grade < 2) || (focus === 'yildiz' && !isY)
+              const isY = n.f.parent === SENS
+              const demoted = withoutSens && isY
+              const dim = (focus === 'coi' && n.f.grade < 2) || (focus === 'sens' && !isY)
               const fill = demoted ? '#FFFDF9' : gradeColor[n.f.grade]
               return (
                 <m.g

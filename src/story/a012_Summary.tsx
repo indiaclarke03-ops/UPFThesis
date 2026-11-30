@@ -15,7 +15,7 @@ export function Summary({ data }: { data: SiteData }) {
       info: 'h1_gap',
       text: (
         <>
-          dollars went to a firm you would recognise from the lender’s own disclosure as a major food company. Most went to national and regional manufacturers.
+          dollars went to one of the 30 largest global food and beverage companies. Most went to national and regional manufacturers that standard trackers do not follow.
         </>
       ),
     },
@@ -33,7 +33,7 @@ export function Summary({ data }: { data: SiteData }) {
       info: 'did_main',
       text: (
         <>
-          in lending after countries passed binding rules. The test finds no significant effect (95% CI −{Math.abs(ci[0]).toFixed(2)} to +{ci[1].toFixed(2)}).
+          in lending after countries passed binding rules. The test finds no significant effect, but cannot rule one out either (95% CI −{Math.abs(ci[0]).toFixed(2)} to +{ci[1].toFixed(2)}).
         </>
       ),
     },
@@ -44,7 +44,7 @@ export function Summary({ data }: { data: SiteData }) {
       info: 'coi_share',
       text: (
         <>
-          of the money went to parent groups, such as Coca-Cola and Nestlé, with evidence of lobbying or litigation against health rules ({pct(c.coi_share_without_yildiz)} without Yıldız).
+          of the money went to parent groups, such as Coca-Cola and Nestlé, with evidence of lobbying or litigation against health rules ({pct(c.coi_share_cc_own)} if Coca-Cola bottlers are graded on their own).
         </>
       ),
     },

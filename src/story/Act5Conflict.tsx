@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { CoiCards } from '../charts/a567_CoiCards'
 import { ConflictDiagram } from '../charts/a567_ConflictDiagram'
 import { ReinforcingLoop } from '../charts/a567_Loop'
-import { GradeLadder, YILDIZ } from '../charts/a567_GradeLadder'
+import { GradeLadder, SENS } from '../charts/a567_GradeLadder'
 import { Info } from '../components/Info'
 import { ScrollStory } from '../components/ScrollStory'
 import { Term } from '../components/Term'
@@ -18,11 +18,11 @@ import './a567_acts.css'
 /** Act 5 · Question 4 (thesis Part VII): the same firms (conflict of interest). */
 export default function Act5Conflict({ data }: { data: SiteData }) {
   const c = data.results.computed
-  const [noY, setNoY] = useState(false)
+  const [noY, setNoY] = useState(false) // true = Coca-Cola bottlers graded on their own conduct
   const firms = data.firms
   const nine = firms.filter((f) => f.grade >= 2).sort((a, b) => b.t1 - a.t1)
   const g0 = firms.filter((f) => f.grade === 0)
-  const yMoney = c.top_parents.find((p) => p.parent === YILDIZ)?.usd_m ?? 0
+  const ccMoney = c.top_parents.find((p) => p.parent === SENS)?.usd_m ?? 0
   const top10 = [...firms].sort((a, b) => b.t1 - a.t1).slice(0, 10)
   const flaggedInTop10 = top10.filter((f) => f.grade >= 2).length
   const coke = firms.find((f) => f.parent === 'Coca-Cola system')
@@ -44,8 +44,9 @@ export default function Act5Conflict({ data }: { data: SiteData }) {
       recipients are flagged.
     </p>,
     <p key="3">
-      One grade needs care. <strong>Yıldız</strong> is graded 2 for its UK arm, pladis; its funded deals are mostly in Turkey. Without it, the share falls from{' '}
-      {pct(c.coi_share)} to <strong>{pct(c.coi_share_without_yildiz)}</strong>.
+      One grouping needs care. Coca-Cola bottlers are separately owned but work under franchise from The Coca-Cola Company and share trade associations, so
+      the thesis treats them as one <strong>Coca-Cola system</strong>. Grade each funded bottler on its own conduct instead, and the share falls from{' '}
+      {pct(c.coi_share)} to <strong>{pct(c.coi_share_cc_own)}</strong>.
     </p>,
   ]
 
@@ -72,12 +73,12 @@ export default function Act5Conflict({ data }: { data: SiteData }) {
       <ScrollStory
         id="act-5-ladder"
         steps={steps}
-        stepLabels={steps.length === 4 ? ['All groups', 'Grade 0', 'Grades 2–3', 'Yıldız'] : undefined}
+        stepLabels={steps.length === 4 ? ['All groups', 'Grade 0', 'Grades 2–3', 'Coca-Cola'] : undefined}
         graphic={(step) => (
           <ChartFrame
             title="Funded parent groups, by evidence of opposing health regulation"
             sub="Circle size = core Tier 1 money, 2010–2025 (2024 US$). Hover or tap a circle."
-            summary={`${c.n_parent_groups} funded parent groups on a 0–3 grade ladder. Grade 0 (no evidence found): ${c.grade_n['0']} groups, ${usdM(c.grade_money['0'])}. Grade 2: ${c.grade_n['2']} groups, ${usdM(c.grade_money['2'])}. Grade 3: ${c.grade_n['3']} groups, ${usdM(c.grade_money['3'])}. Share to groups graded 2 or 3: ${pct(c.coi_share)}; ${pct(c.coi_share_without_yildiz)} without Yıldız.`}
+            summary={`${c.n_parent_groups} funded parent groups on a 0–3 grade ladder. Grade 0 (no evidence found): ${c.grade_n['0']} groups, ${usdM(c.grade_money['0'])}. Grade 2: ${c.grade_n['2']} groups, ${usdM(c.grade_money['2'])}. Grade 3: ${c.grade_n['3']} groups, ${usdM(c.grade_money['3'])}. Share to groups graded 2 or 3: ${pct(c.coi_share)}; ${pct(c.coi_share_cc_own)} if Coca-Cola bottlers are graded on their own.`}
             table={{
               head: ['Parent group', 'Grade', 'Tier 1 US$m', 'Deals', 'Lawsuits'],
               rows: firms.map((f) => [parentName(f.parent), `${f.grade}: ${gradeLabel[f.grade]}`, f.t1.toFixed(1), f.n_t1, f.n_lawsuits]),
@@ -85,8 +86,8 @@ export default function Act5Conflict({ data }: { data: SiteData }) {
             explore={{ to: exploreHref({ grades: [2, 3] }), label: 'Explore deals to groups graded 2–3' }}
             source="Grades: thesis coding (after Mialon, Swinburn and Sacks 2015) of interest-group, trade-association, lobbying and litigation evidence; litigation from Lighthouse Reports."
           >
-            <ShareBar total={c.t1_core_usd_m} coi={c.coi_share} noY={c.coi_share_without_yildiz} emphasiseNoY={step >= 3} />
-            <GradeLadder firms={firms} focus={step >= 3 ? 'yildiz' : step === 2 ? 'coi' : 'all'} withoutYildiz={step >= 3} />
+            <ShareBar total={c.t1_core_usd_m} coi={c.coi_share} noY={c.coi_share_cc_own} emphasiseNoY={step >= 3} />
+            <GradeLadder firms={firms} focus={step >= 3 ? 'sens' : step === 2 ? 'coi' : 'all'} withoutSens={step >= 3} />
           </ChartFrame>
         )}
       />
@@ -102,29 +103,29 @@ export default function Act5Conflict({ data }: { data: SiteData }) {
               </span>
               <span className="a567-slash"> / </span>
               <span className={noY ? '' : 'a567-faded'}>
-                <span className="num">{pct(c.coi_share_without_yildiz)}</span>
+                <span className="num">{pct(c.coi_share_cc_own)}</span>
               </span>
               <Info id="coi_share" />
             </p>
             <p className="lede" style={{ maxWidth: 640 }}>
-              of Tier 1 money went to parent groups with evidence of lobbying or litigation against health regulation: {pct(c.coi_share)} counting all nine groups,{' '}
-              {pct(c.coi_share_without_yildiz)} without Yıldız.
+              of Tier 1 money went to parent groups with evidence of lobbying or litigation against health regulation: {pct(c.coi_share)} counting the Coca-Cola system as one group,{' '}
+              {pct(c.coi_share_cc_own)} if Coca-Cola bottlers are graded on their own conduct. The thesis reports both.
             </p>
           </div>
           <div style={{ maxWidth: 380 }}>
             <Toggle
-              label="Count Yıldız Holding"
+              label="How to count Coca-Cola bottlers"
               value={noY ? 'no' : 'yes'}
               onChange={(v) => setNoY(v === 'no')}
               options={[
-                { value: 'yes', label: 'All nine groups' },
-                { value: 'no', label: 'Without Yıldız' },
+                { value: 'yes', label: 'One Coca-Cola system' },
+                { value: 'no', label: 'Each bottler on its own' },
               ]}
             />
             <p className="small muted" style={{ marginTop: '0.6rem' }} aria-live="polite">
               {noY
-                ? `Yıldız’s grade rests on evidence about its UK arm, pladis, while its ${usdM(yMoney, 0)} in Tier 1 deals went mostly to Turkey, where no evidence was found. Dropping it gives ${pct(c.coi_share_without_yildiz)}.`
-                : `Grades are given at parent-group level, as designed: ${pct(c.coi_share)}. The sensitivity figure, ${pct(c.coi_share_without_yildiz)}, drops the one group whose evidence comes from a different market than its deals.`}
+                ? `Graded on their own conduct, the funded bottlers have no documented opposition, so their ${usdM(ccMoney, 0)} drops out of the flagged share: ${pct(c.coi_share_cc_own)}.`
+                : `The thesis groups bottlers as one Coca-Cola system, because they work under franchise from The Coca-Cola Company and act through shared trade associations: ${pct(c.coi_share)}.`}
             </p>
           </div>
         </div>
@@ -147,7 +148,7 @@ export default function Act5Conflict({ data }: { data: SiteData }) {
           </div>
         )}
 
-        <CoiCards firms={nine} withoutYildiz={noY} />
+        <CoiCards firms={nine} withoutSens={noY} />
       </div>
 
       {/* the conflict */}
@@ -190,7 +191,7 @@ export default function Act5Conflict({ data }: { data: SiteData }) {
               title: 'Lending continues',
               body: (
                 <>
-                  No significant change after binding rules; {pct(c.coi_share)} ({pct(c.coi_share_without_yildiz)} without Yıldız) goes to groups graded 2–3.
+                  No significant change after binding rules; {pct(c.coi_share)} ({pct(c.coi_share_cc_own)} if Coca-Cola bottlers are graded on their own) goes to groups graded 2–3.
                 </>
               ),
             },
@@ -219,7 +220,7 @@ const GRADE_TEXT = [
   'Took legal action against a health regulation',
 ] as const
 
-/** Stacked bar of all Tier 1 money: graded 2–3 without Yıldız, plus Yıldız, plus the rest. Both shares always labelled. */
+/** Stacked bar of all Tier 1 money: graded 2–3 without the Coca-Cola system, plus Coca-Cola, plus the rest. Both shares always labelled. */
 function ShareBar({ total, coi, noY, emphasiseNoY }: { total: number; coi: number; noY: number; emphasiseNoY: boolean }) {
   const reduce = useReducedMotion()
   const yShare = coi - noY
@@ -243,7 +244,7 @@ function ShareBar({ total, coi, noY, emphasiseNoY }: { total: number; coi: numbe
       <div className="a567-sharebar-labels small">
         <span>
           <b className="num" style={{ opacity: emphasiseNoY ? 0.55 : 1 }}>{pct(coi)}</b> to groups graded 2–3 ·{' '}
-          <b className="num" style={{ opacity: emphasiseNoY ? 1 : 0.7 }}>{pct(noY)}</b> without Yıldız{emphasiseNoY ? " (Yıldız hatched)" : ""}
+          <b className="num" style={{ opacity: emphasiseNoY ? 1 : 0.7 }}>{pct(noY)}</b> if Coca-Cola bottlers are graded on their own{emphasiseNoY ? ' (Coca-Cola hatched)' : ''}
         </span>
         <span className="muted">of {usdBn(total)}</span>
       </div>

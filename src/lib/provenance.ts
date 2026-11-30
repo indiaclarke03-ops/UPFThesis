@@ -64,7 +64,7 @@ export const PROVENANCE: Record<string, Provenance> = {
   h1_gap: {
     thesis: 'Part IV, ‘Visible vs Total Exposure’',
     label: 'The disclosure gap',
-    value: '6.95: about one in seven Tier 1 dollars goes to a borrower you would recognise from its name (4.64 counting researched parent companies)',
+    value: '6.95: about one in seven Tier 1 dollars goes to a borrower among the 30 largest global food and beverage manufacturers (4.64 counting researched parent companies)',
     dataset: DEALS + ' (row-level list matches are licensed and not published)',
     filter: 'Measure 2 (all Tier 1 money) ÷ measure 1 (Tier 1 money to borrowers whose published name is on the ATNi Global Index 2024 list of the 30 largest food and beverage manufacturers)',
     source: 'Do-file §2a; H1_Measures sheet',
@@ -117,7 +117,7 @@ export const PROVENANCE: Record<string, Provenance> = {
     dataset: 'Data/Stata/data/countries.dta',
     filter: 'core_t1_usd_m_2024 by iso3 (regional deals excluded)',
     source: 'Do-file §2c',
-    caveat: 'The top five took 42% of the money that can be placed in a single country (39% of all Tier 1 money, which includes regional deals). The 2024 US$250m Coca-Cola İçecek deal covers Turkey and Central Asia, so it is counted as regional.',
+    caveat: 'The top five took 39% of all Tier 1 money (42% of the money that can be placed in a single country, leaving out regional deals). The 2024 US$250m Coca-Cola İçecek deal covers Turkey and Central Asia, so it is counted as regional.',
   },
   income_2010: {
     label: 'Country Tier 1 money by income group in 2010',
@@ -181,11 +181,11 @@ export const PROVENANCE: Record<string, Provenance> = {
   coi_share: {
     thesis: 'Part VII, ‘Findings’ (Table 7.1)',
     label: 'Tier 1 money to groups graded 2 or 3',
-    value: '42.8% (32.2% without Yıldız)',
+    value: '42.8% (26.8% if Coca-Cola bottlers are graded on their own conduct)',
     dataset: 'Data/Stata/data/coi_firms.dta',
     filter: 'Money-weighted mean of coi_flag over the 82 funded parent groups',
     source: 'Do-file §6',
-    caveat: 'Yıldız’s grade rests on its UK arm pladis while its deals are mostly in Turkey; without it the share is 32.2%. Grade 0 means no evidence found, not no opposition. Following the WHO, a flag signals risk, not proof of improper conduct.',
+    caveat: 'The thesis groups Coca-Cola bottlers as one Coca-Cola system (franchise agreements, shared trade associations) and reports the share both ways: 42.8% as one system, 26.8% if each funded bottler is graded on its own conduct. A further site-only check: Yıldız’s grade rests on its UK arm pladis while its deals are mostly in Turkey; without it the share is 32.2%. Grade 0 means no evidence found, not no opposition. Following the WHO, a flag signals risk, not proof of improper conduct.',
   },
   coi_nine: {
     thesis: 'Part VII, ‘Findings’',

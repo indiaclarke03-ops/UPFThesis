@@ -306,9 +306,9 @@ export default function Act2Scale({ data }: { data: SiteData }) {
             </span>
           </div>
           <div className="a012-stat">
-            <b>{pct(c.top5_countries_share_of_located, 0)}</b>
+            <b>{pct(c.top_countries.slice(0, 5).reduce((s, x) => s + x.usd_m, 0) / c.t1_core_usd_m, 0)}</b>
             <span>
-              to the top five countries, out of the {usdBn(located)} that can be placed in a single country
+              of all Tier 1 money went to the top five countries ({pct(c.top5_countries_share_of_located, 0)} of the {usdBn(located)} that can be placed in a single country)
               <Info id="top_countries" />
             </span>
           </div>

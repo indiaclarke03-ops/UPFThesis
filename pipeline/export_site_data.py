@@ -338,6 +338,9 @@ def main() -> int:
     w = coi_f.public_money_t1_core_usd_m_2024
     coi_share = (w * coi_f.coi_flag).sum() / w.sum()
     coi_noY = (w * coi_f.coi_flag * (coi_f.parent_group != "Yildiz Holding (Ulker/pladis)")).sum() / w.sum()
+    # Thesis Part VII (Draft 8): if Coca-Cola bottlers are graded on their own conduct rather than as one
+    # Coca-Cola system, the funded bottlers have no documented opposition of their own and drop out.
+    coi_ccOwn = (w * coi_f.coi_flag * (coi_f.parent_group != "Coca-Cola system")).sum() / w.sum()
     grade_money = {str(int(g)): r1(v) for g, v in coi_f.groupby("obstruction_grade_0_3").public_money_t1_core_usd_m_2024.sum().items()}
     grade_n = {str(int(g)): int(v) for g, v in coi_f.groupby("obstruction_grade_0_3").size().items()}
     ranked = coi_f.sort_values("public_money_t1_core_usd_m_2024", ascending=False)
@@ -387,6 +390,7 @@ def main() -> int:
         "screen_50": r1(band_a),
                 "coi_share": round(float(coi_share), 3),
         "coi_share_without_yildiz": round(float(coi_noY), 3),
+        "coi_share_cc_own": round(float(coi_ccOwn), 3),
         "coi_groups_ge2": [{"parent": r.parent_group, "usd_m": r1(r.public_money_t1_core_usd_m_2024), "grade": int(r.obstruction_grade_0_3)}
                            for r in ranked[ranked.obstruction_grade_0_3 >= 2].itertuples()],
         "coi_groups_ge2_usd_m": r1(ranked[ranked.obstruction_grade_0_3 >= 2].public_money_t1_core_usd_m_2024.sum()),
@@ -421,7 +425,7 @@ def main() -> int:
         "h3_did_gdp": {"value": 1.292, "p": 0.183, "n": 102, "source": "do-file §4d (i)"},
         "h3_did_levels": {"value": -465.6, "p": 0.451, "unit": "US$ per 1,000 people", "source": "do-file §4d (ii)"},
         "h3_any_deal": {"value": 0.104, "p": 0.13, "source": "codebook B4(d)"},
-        "h4_coi": {"value": 0.428, "without_yildiz": 0.322, "nine_groups_usd_m": 2754.2, "source": "do-file §6"},
+        "h4_coi": {"value": 0.428, "cc_bottlers_own": 0.268, "without_yildiz": 0.322, "nine_groups_usd_m": 2754.2, "source": "do-file §6"},
         "baker_2020": {"kg_per_capita_2019": {"High": 109.3, "Upper-middle": 32.3, "Lower-middle": 9.7},
                         "growth_2009_19": {"High": 0.4, "Upper-middle": 2.8, "Lower-middle": 4.4},
                         "source": "Baker et al. 2020, Obesity Reviews 21(12): e13126"},

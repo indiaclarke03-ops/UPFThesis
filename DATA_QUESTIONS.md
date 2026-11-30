@@ -59,3 +59,15 @@ Every number stated in Thesis Draft 7 was checked against the public data; all m
 5. **“One in seven” vs “22%”.** The abstract’s “one in seven dollars” is the name-based measure (1 ÷ 6.95 = 14%). The site also has a second measure, money to groups on the top-30 list once subsidiaries are traced (US$1,387.4m, 22%). These are different measures. The site leads with one in seven and labels the 22% as “counting parents”.
 6. **Turkey case: “All of the nation’s 20 DFI deals came after the government levied a 25% Special Consumption Tax”.** This is true for the original 2002 cola tax. Against the 2017 widening, 16 deals (US$843.5m) came from 2017 and 13 (US$772.6m) from 2018. The thesis’s “13 deals worth $772.6 million” matches deals from 2018 onwards.
 7. **Spelling.** The thesis uses “Turkey” and “Yildiz”; the site now uses “Turkey”, but keeps “Yıldız” and “Ülker” with Turkish characters in company names.
+
+## Draft 8 check (30 Nov 2026)
+Thesis Draft 8 (`~/Downloads/Thesis Draft-8.pdf`) was compared with Draft 7. Every new or changed number matches the public data.
+
+- **New: 26.8% (Part VII).** “If Coca-Cola bottlers are graded on their own conduct … the flagged share falls to 26.8%.” Data: (US$2,754.2m − US$1,027.7m Coca-Cola system) ÷ US$6,432.6m = 26.8%. Asserted in `check_numbers.py`. The site now pairs 42.8% with 26.8% everywhere (e2e test updated), and the Act 5 toggle switches between “one Coca-Cola system” and “each bottler on its own”. The Yıldız check (32.2%) stays only as a site-only note in the ⓘ caveat.
+- **Top five countries, now “39%”.** Matches 39.35% of all Tier 1 money (asserted). Item 1 above is resolved; the site now leads with 39% and gives the 42% (share of located money) second.
+- **Resolved in Draft 8:** the “Accessed [date]” placeholders (all access dates removed; the site bibliography follows); Liu’s first name in footnote 21 (Xiao); the Nestlé wording.
+- **Still open:**
+  1. Bibliography still has “Liu, [first name], et al.” (footnote has Xiao Liu) and “Republic of Türkiye. Presidential Decision … [Add decision number and date.]”.
+  2. Turkey: “All of the nation’s 20 DFI deals came after the government levied a 25% Special Consumption Tax” is true only against the 2002 cola tax (item 6 above).
+  3. Deal-count table note (item 2 above): not added.
+- **New typos in Draft 8:** abstract “do not follow. in No exclusion list” (stray “in”) and “binding regulation on FDI lending, showed” (DFI; stray comma); Methods “Coca-cola is the only exception” and “Therefore, they are therefore grouped”; Part VI “Any imprecise result, encourages”; Part VIII “hard to recognise of UPF funding” (“as UPF funding”); Appendix B MIGA link “application-proces” (missing “s”, link breaks; the site uses the working URL).

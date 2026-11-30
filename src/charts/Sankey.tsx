@@ -47,7 +47,7 @@ type SN = SankeyNode<N, L>
 type SL = SankeyLink<N, L>
 
 const OTHER = 'Other groups'
-const YILDIZ = 'Yildiz Holding (Ulker/pladis)'
+const SENS = 'Coca-Cola system'
 const INCOME_ORDER = ['High', 'Middle', 'Low', 'Regional']
 /** Link colours for grades: grade 0 darkened slightly so flows stay visible on paper. */
 const GRADE_LINK = ['#BFB197', gradeColor[1], gradeColor[2], gradeColor[3]]
@@ -162,10 +162,10 @@ export function FollowTheMoney({ deals, firmByParent, height: hProp }: FollowThe
     for (const r of rows) for (const k of r.links) if (k) perLink.set(k, (perLink.get(k) ?? 0) + r.v)
     const tot = d3.sum(rows, (r) => r.v)
     const coi = d3.sum(rows.filter((r) => r.grade >= 2), (r) => r.v)
-    const coiNoY = d3.sum(rows.filter((r) => r.grade >= 2 && r.d.parent !== YILDIZ), (r) => r.v)
+    const coiNoY = d3.sum(rows.filter((r) => r.grade >= 2 && r.d.parent !== SENS), (r) => r.v)
     const topParent = d3.greatest(d3.rollups(rows, (v) => d3.sum(v, (r) => r.v), (r) => r.d.parent ?? '—'), (e) => e[1])
     const topInc = d3.greatest(d3.rollups(rows, (v) => d3.sum(v, (r) => r.v), (r) => r.d.income ?? 'Regional'), (e) => e[1])
-    return { rows, perLink, tot, coi, coiNoY, topParent, topInc, hasY: rows.some((r) => r.d.parent === YILDIZ) }
+    return { rows, perLink, tot, coi, coiNoY, topParent, topInc, hasY: rows.some((r) => r.d.parent === SENS) }
   }, [active, data])
 
   if (data.links.length === 0)
@@ -177,10 +177,10 @@ export function FollowTheMoney({ deals, firmByParent, height: hProp }: FollowThe
 
   const nodeLabel = (id: string | null) => (id ? (data.nodes.find((n) => n.id === id)?.label ?? id) : '')
   const allCoi = d3.sum(data.rows.filter((r) => r.grade >= 2), (r) => r.v)
-  const allCoiNoY = d3.sum(data.rows.filter((r) => r.grade >= 2 && r.d.parent !== YILDIZ), (r) => r.v)
-  const anyY = data.rows.some((r) => r.d.parent === YILDIZ)
+  const allCoiNoY = d3.sum(data.rows.filter((r) => r.grade >= 2 && r.d.parent !== SENS), (r) => r.v)
+  const anyY = data.rows.some((r) => r.d.parent === SENS)
   const coiText = (coi: number, noY: number, tot: number, hasY: boolean) =>
-    `${pct(coi / tot)} went to groups graded 2–3${hasY ? ` (${pct(noY / tot)} without Yıldız)` : ''}`
+    `${pct(coi / tot)} went to groups graded 2–3${hasY ? ` (${pct(noY / tot)} if Coca-Cola bottlers are graded on their own)` : ''}`
 
   const summary = sel
     ? `${nodeLabel(active)}: ${usdM(sel.tot)}, ${pct(sel.tot / data.total)} of the money shown. ${coiText(sel.coi, sel.coiNoY, sel.tot, sel.hasY)}.${

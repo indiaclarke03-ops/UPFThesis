@@ -93,7 +93,7 @@ export const QUESTIONS: AskQuestion[] = [
       const s5 = top5.reduce((a, x) => a + x.usd_m, 0)
       return {
         filters: { iso3s: top5.map((x) => x.iso3) },
-        answer: `The top five (${top5.map((x) => countryName(x.name)).join(', ')}) took ${usdM(s5, 0)}: ${pct(c.top5_countries_share_of_located, 0)} of the money that can be placed in a single country (${pct(s5 / c.t1_core_usd_m, 0)} of all Tier 1 money, which also includes regional deals).`,
+        answer: `The top five (${top5.map((x) => countryName(x.name)).join(', ')}) took ${usdM(s5, 0)}: ${pct(s5 / c.t1_core_usd_m, 0)} of all Tier 1 money (${pct(c.top5_countries_share_of_located, 0)} of the money that can be placed in a single country, leaving out regional deals).`,
       }
     },
   },
@@ -175,10 +175,10 @@ export const QUESTIONS: AskQuestion[] = [
     run: (d) => {
       const all = sum(T1(d))
       const g = T1(d, { grades: [2, 3] })
-      const noY = g.filter((x) => x.parent !== 'Yildiz Holding (Ulker/pladis)')
+      const noY = g.filter((x) => x.parent !== 'Coca-Cola system')
       return {
         filters: { grades: [2, 3] },
-        answer: `${usdBn(sum(g))}: ${pct(sum(g) / all)} of Tier 1 money (${pct(sum(noY) / all)} without Yıldız, whose grade rests on its UK arm pladis). These groups (grades 2–3) get a conflict-of-interest flag: following the WHO, a signal of risk, not proof of misconduct.`,
+        answer: `${usdBn(sum(g))}: ${pct(sum(g) / all)} of Tier 1 money (${pct(sum(noY) / all)} if Coca-Cola bottlers are graded on their own conduct rather than as one Coca-Cola system). These groups (grades 2–3) get a conflict-of-interest flag: following the WHO, a signal of risk, not proof of misconduct.`,
       }
     },
   },
@@ -420,6 +420,262 @@ export const QUESTIONS: AskQuestion[] = [
       return {
         filters: { y0: 2015 },
         answer: `${usdBn(r20.caught)} at the 20% threshold (every Tier 1 deal from 2015), or about ${usdBn(r50.caught)} at a strict 50% threshold. An illustration of scale, not a forecast.`,
+      }
+    },
+  },
+  // ---------------------------------------------------------------- added Dec 2026 (final thesis, Draft 8)
+  {
+    id: 'ifc-ebrd',
+    group: 'Money & lenders',
+    q: 'How much came from the IFC and EBRD together?',
+    run: (d) => {
+      const L = d.results.computed.by_lender
+      const both = L.IFC.usd_m + L.EBRD.usd_m
+      return {
+        filters: { lenders: ['IFC', 'EBRD'] },
+        answer: `${usdBn(both)}: ${pct(both / d.results.computed.t1_core_usd_m, 0)} of all Tier 1 money (IFC ${usdBn(L.IFC.usd_m)}, EBRD ${usdBn(L.EBRD.usd_m)}). The EIB gave ${pct(L.EIB.usd_m / d.results.computed.t1_core_usd_m, 0)} and IDB Invest ${pct(L['IDB Invest'].usd_m / d.results.computed.t1_core_usd_m, 0)}.`,
+        highlight: { lender: 'IFC' },
+      }
+    },
+  },
+  {
+    id: 'eib-europe',
+    group: 'Money & lenders',
+    q: 'Why does the EIB fund food firms inside Europe?',
+    run: (d) => {
+      const g = T1(d, { lenders: ['EIB'] })
+      const hi = g.filter((x) => x.income === 'High')
+      const names = top(sumBy(hi, (x) => x.parent)).slice(0, 3).map(([p, v]) => `${parentName(p)} (${usdM(v.usd, 0)})`)
+      return {
+        filters: { lenders: ['EIB'] },
+        answer: `The EIB is the EU’s own bank, so it lends inside the EU as well as abroad. ${sum(hi) >= sum(g) - 0.05 ? `All ${usdM(sum(g), 0)}` : `${usdM(sum(hi), 0)} of its ${usdM(sum(g), 0)}`} of its Tier 1 money went to high-income countries, led by ${names.join(', ')}. That is shareholder governments financing UPF manufacturers within their own borders.`,
+      }
+    },
+  },
+  {
+    id: 'at-least',
+    group: 'Money & lenders',
+    q: 'Why is the total “at least” US$6.43bn?',
+    run: (d) => {
+      const c = d.results.computed
+      const lo = Math.min(...c.intermediated.map((x) => x.share))
+      const hi = Math.max(...c.intermediated.map((x) => x.share))
+      return {
+        filters: {},
+        answer: `Two kinds of money are left out. Firms where the line between processed (NOVA 3) and ultra-processed (NOVA 4) food could not be drawn confidently would add about ${usdBn(c.band_c_mfg_usd_m)}. And ${pct(lo, 0)}–${pct(hi, 0)} of each lender’s commitments go through banks and funds that do not name their end borrowers, so any UPF firm financed that way cannot be traced.`,
+      }
+    },
+  },
+  {
+    id: 'band-b',
+    group: 'Money & lenders',
+    q: 'How much went to firms with 20–49% of sales from UPF (band B)?',
+    run: (d) => {
+      const g = T1(d, { bands: ['B'] })
+      return {
+        filters: { bands: ['B'] },
+        answer: `${usdBn(sum(g))} in ${g.length} deals (${pct(sum(g) / sum(T1(d)), 0)} of Tier 1 money). These firms also sell a lot of less processed food. The other ${pct(1 - sum(g) / sum(T1(d)), 0)} went to band A firms, which get at least half their sales from ultra-processed products.`,
+      }
+    },
+  },
+  {
+    id: 'dip-2021',
+    group: 'Over time',
+    q: 'Why did lending dip in 2021?',
+    run: (d) => {
+      const g = T1(d)
+      const yr = (y: number) => sum(g.filter((x) => x.year === y))
+      return {
+        filters: { y0: 2019, y1: 2022 },
+        answer: `Tier 1 lending fell from ${usdM(yr(2020), 0)} in 2020 to ${usdM(yr(2021), 0)} in 2021, during the COVID-19 pandemic, then recovered to ${usdM(yr(2022), 0)} in 2022. The thesis notes the dip but does not test its cause.`,
+      }
+    },
+  },
+  {
+    id: 'record-year',
+    group: 'Over time',
+    q: 'How much was committed in the last four years (2022–25)?',
+    run: (d) => {
+      const p = d.results.computed.by_period['2022-25']
+      return {
+        filters: { y0: 2022 },
+        answer: `${usdBn(p.usd_m)} in ${p.deals} deals: the largest of the four periods. It includes the IFC’s US$250m loan to Coca-Cola İçecek in 2024; without it the period total is ${usdBn(d.results.computed.period_2022_25_without_cci)}.`,
+      }
+    },
+  },
+  {
+    id: 'high-income',
+    group: 'Countries & regulation',
+    q: 'How much went to high-income countries?',
+    run: (d) => {
+      const g = T1(d, { income: ['High'] })
+      return {
+        filters: { income: ['High'] },
+        answer: `${usdBn(sum(g))} in ${g.length} deals (${pct(sum(g) / sum(T1(d)), 0)} of Tier 1 money), to countries that were high-income when the deal was approved. Most of it is EIB lending inside the EU.`,
+      }
+    },
+  },
+  {
+    id: 'region-sa',
+    group: 'Countries & regulation',
+    q: 'How much went to South Asia?',
+    run: (d) => regionAnswer(d, 'South Asia'),
+  },
+  {
+    id: 'region-eap',
+    group: 'Countries & regulation',
+    q: 'How much went to East Asia and the Pacific?',
+    run: (d) => regionAnswer(d, 'East Asia & Pacific'),
+  },
+  {
+    id: 'egypt',
+    group: 'Countries & regulation',
+    q: 'Who received the money in Egypt, the second-largest recipient?',
+    run: (d) => {
+      const g = T1(d, { iso3s: ['EGY'] })
+      const ps = top(sumBy(g, (x) => x.parent)).map(([p, v]) => `${parentName(p)} ${usdM(v.usd, 0)}`)
+      return {
+        filters: { iso3s: ['EGY'] },
+        answer: `${usdM(sum(g), 0)} in ${g.length} Tier 1 deals: ${ps.join('; ')}.`,
+        highlight: { iso3: 'EGY' },
+      }
+    },
+  },
+  {
+    id: 'mexico',
+    group: 'Countries & regulation',
+    q: 'How much Tier 1 money went to Mexico?',
+    run: (d) => {
+      const g = T1(d, { iso3s: ['MEX'] })
+      const c = d.results.computed
+      return {
+        filters: { iso3s: ['MEX'] },
+        answer: `${usdM(sum(g), 0)} in ${g.length} core Tier 1 deals. Mexico matters to the thesis mainly as a regulation case: Lighthouse Reports records ${c.mexico_lawsuits} lawsuits there against health rules such as its soda tax and warning labels, ${c.mexico_lawsuits_coca_cola ?? 'many'} of them involving the Coca-Cola system.`,
+        highlight: { iso3: 'MEX' },
+      }
+    },
+  },
+  {
+    id: 'upf-tax',
+    group: 'Countries & regulation',
+    q: 'How much went to countries after they taxed unhealthy food?',
+    run: (d) => afterRule(d, 'Unhealthy food / UPF tax', 'tax on unhealthy food'),
+  },
+  {
+    id: 'did-sample',
+    group: 'Countries & regulation',
+    q: 'Which countries are in the regulation test?',
+    run: (d) => {
+      const b = d.did.countries.filter((k) => k.binding).map((k) => countryName(k.name))
+      const n = d.did.countries.filter((k) => !k.binding).length
+      return {
+        filters: {},
+        answer: `${b.length + n} countries. ${b.length} brought in a binding rule between 2013 and 2019: ${b.join(', ')}. The other ${n} never had a binding rule and are the comparison group. Countries already regulating by 2012, or starting in 2020 or later, are left out.`,
+      }
+    },
+  },
+  {
+    id: 'cc-own',
+    group: 'Firms & conflict of interest',
+    q: 'What if Coca-Cola bottlers are graded on their own conduct?',
+    run: (d) => {
+      const c = d.results.computed
+      return {
+        filters: { grades: [2, 3] },
+        answer: `The flagged share falls from ${pct(c.coi_share)} to ${pct(c.coi_share_cc_own)}. The thesis groups bottlers as one Coca-Cola system because they work under franchise from The Coca-Cola Company and act through shared trade associations, but it reports the figure both ways.`,
+        highlight: { parent: 'Coca-Cola system' },
+      }
+    },
+  },
+  {
+    id: 'nestle',
+    group: 'Firms & conflict of interest',
+    q: 'How much did Nestlé receive, and where?',
+    run: (d) => {
+      const g = T1(d, { parent: 'Nestle' })
+      const cs = [...new Set(g.map((x) => countryName(x.country)).filter(Boolean))]
+      return {
+        filters: { parent: 'Nestle' },
+        answer: `${usdM(sum(g))} in ${g.length} deals, in ${cs.join(' and ')}. Nestlé is graded 3 because it went to court against Mexico’s labelling and marketing rules in 2020; none of its funded deals were in Mexico.`,
+        highlight: { parent: 'Nestle' },
+      }
+    },
+  },
+  {
+    id: 'yildiz',
+    group: 'Firms & conflict of interest',
+    q: 'How much did Yıldız Holding (Ülker) receive?',
+    run: (d) => {
+      const P = 'Yildiz Holding (Ulker/pladis)'
+      const g = T1(d, { parent: P })
+      return {
+        filters: { parent: P },
+        answer: `${usdM(sum(g))} in ${g.length} deals, the second-largest group after Coca-Cola, almost all in Turkey (Ülker alone ${usdM(d.results.computed.turkiye.yildiz_in_tur)}). Since 2023 Ülker has had four sustainability-linked deals; their targets cover emissions, water and waste, not nutrition.`,
+        highlight: { parent: P },
+      }
+    },
+  },
+  {
+    id: 'grade-3',
+    group: 'Firms & conflict of interest',
+    q: 'Which groups took legal action against health rules?',
+    run: (d) => {
+      const fs = d.firms.filter((f) => f.grade === 3).sort((a, b) => b.t1 - a.t1)
+      return {
+        filters: { grades: [3] },
+        answer: `${fs.length} groups are graded 3: ${fs.map((f) => `${parentName(f.parent)} (${usdM(f.t1)}, ${f.n_t1} deals, ${f.n_lawsuits} lawsuit${f.n_lawsuits === 1 ? '' : 's'})`).join(' and ')}. Together they took ${usdBn(d.results.computed.grade_money['3'])}.`,
+        highlight: { parents: fs.map((f) => f.parent) },
+      }
+    },
+  },
+  {
+    id: 'flagged-vs-not',
+    group: 'Firms & conflict of interest',
+    q: 'Do flagged groups get bigger amounts than others?',
+    run: (d) => {
+      const c = d.results.computed
+      return {
+        filters: { grades: [2, 3] },
+        answer: `On average, yes: the nine flagged groups received about ${usdM(c.coi_mean_ge2_usd_m, 0)} each, against about ${usdM(c.coi_mean_g0_usd_m, 0)} for the ${c.grade_n['0']} groups with no documented opposition. This is a description, not a test: the thesis suggests testing it as future research.`,
+      }
+    },
+  },
+  {
+    id: 'one-deal',
+    group: 'Firms & conflict of interest',
+    q: 'How many groups received just one deal?',
+    run: (d) => {
+      const one = d.firms.filter((f) => f.n_t1 === 1)
+      return {
+        filters: {},
+        answer: `${one.length} of ${d.firms.length} parent groups had a single Tier 1 deal, together ${usdM(one.reduce((s, f) => s + f.t1, 0), 0)}. The money is concentrated: the top ten groups took ${pct(d.results.computed.top10_share)}.`,
+      }
+    },
+  },
+  {
+    id: 'tobacco',
+    group: 'Visibility & screening',
+    q: 'Do the lenders refuse to fund tobacco?',
+    run: (d) => {
+      const L = d.exclusion.filter((x) => x.kind === 'lender')
+      const tob = L.filter((x) => x.excludes_tobacco === 1).length
+      const upf = L.filter((x) => x.excludes_UPF_or_unhealthy_food === 1 || x.nutrition_criteria === 1).length
+      return {
+        filters: {},
+        answer: `Yes: ${tob} of ${L.length} lender exclusion lists rule out tobacco, and ${upf} screen out ultra-processed food or use any nutrition test. The World Bank stopped lending to tobacco in 1991 once the evidence of harm and economic cost was strong; the thesis uses this as the precedent.`,
+      }
+    },
+  },
+  {
+    id: 'gap-by-lender',
+    group: 'Visibility & screening',
+    q: 'Which lender’s disclosures make UPF money hardest to spot?',
+    run: (d) => {
+      const h = d.results.computed.h1
+      return {
+        filters: {},
+        answer: `The EBRD’s: only ${h.EBRD.deals_named} of its ${h.EBRD.deals} Tier 1 deals name a top-30 food company, a disclosure gap of ${h.EBRD.gap?.toFixed(1)} (IFC ${h.IFC.gap?.toFixed(1)}, EIB ${h.EIB.gap?.toFixed(1)}). None of IDB Invest’s ${h['IDB Invest'].deals} deals do, so its gap cannot be computed. The deals are all disclosed; they are just not to famous names.`,
+        highlight: { lender: 'EBRD' },
       }
     },
   },

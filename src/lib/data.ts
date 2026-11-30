@@ -166,6 +166,8 @@ export interface Computed {
   screen_50: number
   coi_share: number
   coi_share_without_yildiz: number
+  /** Thesis sensitivity: Coca-Cola bottlers graded on their own conduct, not as one Coca-Cola system */
+  coi_share_cc_own: number
   coi_groups_ge2: { parent: string; usd_m: number; grade: number }[]
   coi_groups_ge2_usd_m: number
   grade_money: Record<string, number>
@@ -189,7 +191,7 @@ export interface Results {
   h3_did_gdp: { value: number; p: number; n: number; source: string }
   h3_did_levels: { value: number; p: number; unit: string; source: string }
   h3_any_deal: { value: number; p: number; source: string }
-  h4_coi: { value: number; without_yildiz: number; nine_groups_usd_m: number; source: string }
+  h4_coi: { value: number; cc_bottlers_own: number; without_yildiz: number; nine_groups_usd_m: number; source: string }
   baker_2020: { kg_per_capita_2019: Record<string, number>; growth_2009_19: Record<string, number>; source: string }
   computed: Computed
 }

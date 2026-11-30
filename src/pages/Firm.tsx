@@ -125,15 +125,15 @@ export default function Firm() {
           {f.grade === 0 && <p className="pf-note">Grade 0 means no documented opposition was found, not that the group did not oppose regulation. Regional and national firms have a thinner public record than multinationals.</p>}
           {f.parent === YILDIZ && (
             <p className="pf-note">
-              Yıldız’s grade rests on its UK arm, pladis, while its deals are mostly in Turkey. So the share of Tier 1 money to groups graded 2 or 3 is shown
-              both ways: 42.8%, or 32.2% without Yıldız.
+              Yıldız’s grade rests on evidence about its UK arm, pladis, while its deals are mostly in Turkey, where no evidence was found. Across all groups,
+              42.8% of Tier 1 money went to flagged groups (26.8% if Coca-Cola bottlers are graded on their own).
               <Info id="coi_share" />
             </p>
           )}
           {f.coi && f.parent !== YILDIZ && (
             <p className="pf-note">
               Groups graded 2 or 3 get a conflict-of-interest flag, following the WHO’s approach (EB142/23): a flag signals risk, not proof of improper
-              conduct. Across all groups, 42.8% of Tier 1 money went to flagged groups (32.2% without Yıldız).
+              conduct. Across all groups, 42.8% of Tier 1 money went to flagged groups (26.8% if Coca-Cola bottlers are graded on their own).
               <Info id="coi_share" />
             </p>
           )}

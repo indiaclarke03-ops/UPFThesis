@@ -193,9 +193,9 @@ const SLIDES: Slide[] = [
         <div className="xp-chart">
           <h2>
             <span className="copper">{(c.coi_share * 100).toFixed(1)}%</span> of Tier 1 money went to parent groups, such as Coca-Cola and Nestlé, with evidence of
-            lobbying or litigation against health regulation <span className="xp-alt">({(c.coi_share_without_yildiz * 100).toFixed(1)}% without Yıldız)</span>
+            lobbying or litigation against health regulation <span className="xp-alt">({(c.coi_share_cc_own * 100).toFixed(1)}% if Coca-Cola bottlers are graded on their own)</span>
           </h2>
-          <CoiBar share={c.coi_share} noY={c.coi_share_without_yildiz} />
+          <CoiBar share={c.coi_share} noY={c.coi_share_cc_own} />
           <p className="xp-note">
             Nine flagged groups received {usdM(c.coi_groups_ge2_usd_m)}, about {usdM(c.coi_mean_ge2_usd_m, 0)} each, against about {usdM(c.coi_mean_g0_usd_m, 0)} for
             each group graded 0. Following the WHO, a flag signals risk, not proof of misconduct. Grade 0 means no evidence found.

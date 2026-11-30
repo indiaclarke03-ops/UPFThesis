@@ -59,7 +59,7 @@ export default function Act7Close({ data }: { data: SiteData }) {
   ]
 
   const checks = [
-    { icon: '?', title: 'Hard to see', text: 'Only about one dollar in seven goes to a firm you would recognise from the lender’s own disclosure.' },
+    { icon: '?', title: 'Hard to see', text: 'Only about one dollar in seven goes to one of the 30 largest global food companies. The rest is disclosed deal by deal, but hard to spot.' },
     { icon: '∅', title: 'No screening category', text: 'None of the ten exclusion lists screens out ultra-processed food or applies any nutrition test.' },
     { icon: '≈', title: 'Unmoved by national rules', text: 'Binding regulation, which targets what consumers buy, shows no significant link to how lenders choose investments.' },
   ]
@@ -75,14 +75,14 @@ export default function Act7Close({ data }: { data: SiteData }) {
         <ol className="a567-takeaways">
           <li>
             From 2010 to 2025 the IFC, EBRD, EIB and IDB Invest committed at least {usdBn(c.t1_core_usd_m)} to UPF manufacturers across {c.t1_deals} deals in{' '}
-            {c.n_countries} countries. Only around one dollar in seven went to a firm recognisable from lender disclosures as a major UPF company; most went to
-            national and regional companies.
+            {c.n_countries} countries. Only around one dollar in seven went to a firm among the 30 largest global food and beverage manufacturers; most went to
+            national and regional companies. The deals are disclosed, but they are hard to recognise as UPF funding without classifying each borrower.
           </li>
           <li>None of the ten lender exclusion lists screens out UPFs or applies any nutrition criteria.</li>
-          <li>Binding national regulation showed no significant effect on lending to UPF manufacturers.</li>
+          <li>Binding national regulation showed no significant effect on lending to UPF manufacturers. The test cannot rule out a change either.</li>
           <li>
-            Governments that regulate UPFs are, as shareholders of these lenders, also funding firms that challenge those rules: {pct(c.coi_share)} of the money (
-            {pct(c.coi_share_without_yildiz)} without Yıldız) went to groups graded 2–3<Info id="coi_share" />. By the WHO’s definition, that is an institutional
+            Governments that regulate UPFs are, as shareholders of these lenders, also funding firms that challenge those rules: between {pct(c.coi_share_cc_own)} and {pct(c.coi_share)} of
+            the money went to groups graded 2–3<Info id="coi_share" />. By the WHO’s definition, that is an institutional
             conflict of interest: a risk to the independence of health policy.
           </li>
         </ol>

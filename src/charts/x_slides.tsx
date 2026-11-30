@@ -161,10 +161,10 @@ export function CoiBar({ share, noY }: { share: number; noY: number }) {
       </div>
       <div className="xp-coi-legend">
         <span>
-          <i style={{ background: '#C0574A' }} /> Groups graded 2–3, excluding Yıldız: {(noY * 100).toFixed(1)}%
+          <i style={{ background: '#C0574A' }} /> Groups graded 2–3, Coca-Cola bottlers graded on their own: {(noY * 100).toFixed(1)}%
         </span>
         <span>
-          <i style={{ background: '#E9A274' }} /> Yıldız (grade rests on UK arm pladis): +{((share - noY) * 100).toFixed(1)} pts
+          <i style={{ background: '#E9A274' }} /> Coca-Cola system counted as one group: +{((share - noY) * 100).toFixed(1)} pts
         </span>
         <span>
           <i style={{ background: '#1A2643', border: `1px solid ${RULE}` }} /> No evidence found or grade 1

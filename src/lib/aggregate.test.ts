@@ -67,12 +67,14 @@ describe('canonical numbers from deals.json', () => {
     close(screenCaught(deals, { threshold: 20, fromYear: 2010 }).caught, 6432.6)
     close(screenCaught(deals, { threshold: 50, fromYear: 2010 }).caught, 4270.6)
   })
-  it('COI share 42.8% and 32.2% without Yıldız', () => {
+  it('COI share 42.8%, 26.8% with Coca-Cola bottlers graded on their own, 32.2% without Yıldız', () => {
     const tot = sum(t1)
     const coi = sum(t1.filter((d) => d.parent && firmByParent.get(d.parent)?.coi))
     const noY = sum(t1.filter((d) => d.parent && d.parent !== 'Yildiz Holding (Ulker/pladis)' && firmByParent.get(d.parent)?.coi))
     close((coi / tot) * 100, 42.8)
     close((noY / tot) * 100, 32.2)
+    const noCC = sum(t1.filter((d) => d.parent && d.parent !== 'Coca-Cola system' && firmByParent.get(d.parent)?.coi))
+    close((noCC / tot) * 100, 26.8)
   })
   it('binding share 52%', () => {
     const c = t1.filter((d) => d.iso3 && d.measure === 'core')
