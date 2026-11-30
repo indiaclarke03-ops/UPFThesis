@@ -142,7 +142,7 @@ export default function Methods() {
       <header className="xm-hero">
         <div className="container">
           <div className="kicker">Methods &amp; data</div>
-          <h1>How the numbers were made</h1>
+          <h1>Methodology</h1>
           <p className="lede" style={{ maxWidth: 760 }}>
             This page follows Part III of the thesis, <em>{data.meta.title}</em>. Every figure on this site comes from the thesis dataset and
             its Stata do-file. The site only adds, counts and divides; it never estimates a statistic of its own.
