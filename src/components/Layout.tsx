@@ -40,9 +40,6 @@ export function Nav() {
         <NavLink to="/explore">Explorer</NavLink>
         <NavLink to="/scenarios">Scenarios</NavLink>
         <NavLink to="/methods">Methods</NavLink>
-        <a href="?present=1#/" className="nav-present" title="Presentation mode">
-          Present
-        </a>
       </nav>
     </header>
   )

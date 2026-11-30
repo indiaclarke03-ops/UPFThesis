@@ -4,7 +4,7 @@ An interactive companion to India Clarke's MS thesis, *Public Money, Corporate P
 
 - **Story** (`/`): an eight-act scrollytelling piece answering the thesis's four questions (Parts IV–VII), with the Turkey and Mexico case studies and the conclusion.
 - **Explorer** (`/explore`): every food-manufacturing deal, with linked views, a URL-encoded filter bar, CSV download and "cite this view".
-- **Extras**: country and firm profiles, a "follow the money" Sankey, a scenario explorer (labelled *not part of the thesis analysis*), a methods page (following thesis Part III, with the full bibliography and Appendix B data sources) and a presentation mode (`?present=1`).
+- **Extras**: country and firm profiles, a "follow the money" Sankey, a scenario explorer (labelled *not part of the thesis analysis*), a methods page (following thesis Part III, with the full bibliography and Appendix B data sources).
 
 Built with Vite, React, TypeScript, D3, Scrollama and Framer Motion. Maps use d3-geo with Natural Earth (world-atlas), bundled locally, so there is no tile server and no API key.
 
@@ -81,6 +81,6 @@ public/data/ generated, public-safe JSON
 src/story/   Act0Hero … Act7Close (scroll story)
 src/explore/ filter bar, linked views, deal table, Ask-the-data dropdown (54 questions)
 src/charts/  reusable D3 components
-src/pages/   Methods, Scenarios, Country, Firm, Present
+src/pages/   Methods, Scenarios, Country, Firm
 src/lib/     aggregate.ts, data.ts, format.ts, provenance.ts, tokens.ts
 ```

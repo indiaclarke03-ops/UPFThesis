@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
-const ROUTES = ['#/', '#/explore', '#/country/TUR', '#/firm/coca-cola-system', '#/methods', '#/scenarios', '?present=1#/']
+const ROUTES = ['#/', '#/explore', '#/country/TUR', '#/firm/coca-cola-system', '#/methods', '#/scenarios']
 
 for (const r of ROUTES) {
   test(`route ${r} renders without errors and has no serious axe issues`, async ({ page }) => {
@@ -18,7 +18,7 @@ for (const r of ROUTES) {
 }
 
 test('42.8% never appears without 26.8%', async ({ page }) => {
-  for (const r of ['#/', '?present=1#/']) {
+  for (const r of ['#/', '#/methods']) {
     await page.goto(r)
     await page.waitForLoadState('networkidle')
     const text = await page.evaluate(() => document.body.innerText)
