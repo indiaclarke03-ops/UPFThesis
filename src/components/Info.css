@@ -92,3 +92,41 @@ h2 .info-btn {
   margin: 0;
   word-break: break-word;
 }
+
+/* ---------- Glossary terms (<Term>) ---------- */
+.term {
+  position: relative;
+  display: inline;
+}
+.term-btn {
+  display: inline;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: inherit;
+  cursor: help;
+  text-decoration: underline dotted;
+  text-decoration-color: var(--copper);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+.term-light .term-btn {
+  text-decoration-color: var(--copper-light);
+}
+.term-btn:hover,
+.term-btn[aria-expanded='true'] {
+  text-decoration-style: solid;
+}
+.term-btn:focus-visible {
+  outline: 2px solid var(--copper);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+.term-def {
+  display: block;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
