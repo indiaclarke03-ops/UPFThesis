@@ -107,7 +107,7 @@ export default function Explore() {
   const cite = () => {
     const today = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
     copy(
-      `Clarke, India. 2026. “Funding What We Regulate: Public Money, Corporate Power and the Ultra-Processed Food Transition.” Interactive data explorer, filtered view. Data version: ${data.meta.data_version}. Accessed ${today}. ${shareUrl}.`,
+      `Clarke, India. 2026. “Public Money, Corporate Power, and the Ultra-Processed Food Transition.” MS thesis, NYU Center for Global Affairs. Interactive data explorer, filtered view. Data version: ${data.meta.data_version}. Accessed ${today}. ${shareUrl}.`,
       'Citation copied (Chicago)',
     )
   }

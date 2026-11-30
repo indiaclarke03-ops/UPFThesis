@@ -56,6 +56,12 @@ export function Info({ id, light = false }: { id: keyof typeof PROVENANCE | stri
           <span className="info-title">{p.label}</span>
           <span className="info-value">{p.value}</span>
           <dl>
+            {p.thesis && (
+              <>
+                <dt>In the thesis</dt>
+                <dd>{p.thesis}</dd>
+              </>
+            )}
             <dt>Dataset</dt>
             <dd>{p.dataset}</dd>
             <dt>Filter</dt>

@@ -6,11 +6,11 @@ import './Layout.css'
 export const ACTS = [
   { id: 'act-0', short: 'Hook', title: 'At least US$6.43 billion' },
   { id: 'act-1', short: 'UPF', title: 'What counts as ultra-processed' },
-  { id: 'act-2', short: 'H1', title: 'How much, and how visible' },
-  { id: 'act-3', short: 'H2', title: 'The institutional blind spot' },
-  { id: 'act-4', short: 'H3', title: 'Does regulation change the flow?' },
-  { id: 'act-5', short: 'H4', title: 'The same firms' },
-  { id: 'act-6', short: 'Cases', title: 'Türkiye and Mexico' },
+  { id: 'act-2', short: 'Q1', title: 'How much, and how visible' },
+  { id: 'act-3', short: 'Q2', title: 'No screen for UPF' },
+  { id: 'act-4', short: 'Q3', title: 'Does regulation change the flow?' },
+  { id: 'act-5', short: 'Q4', title: 'The same firms' },
+  { id: 'act-6', short: 'Cases', title: 'Turkey and Mexico' },
   { id: 'act-7', short: 'Meaning', title: 'What it means' },
 ] as const
 
@@ -97,8 +97,8 @@ export function Footer() {
             Funding What We Regulate
           </div>
           <p className="small muted" style={{ maxWidth: 440 }}>
-            An interactive companion to India Clarke’s NYU Center for Global Affairs MS thesis on public development finance and
-            ultra-processed food manufacturers, 2010–2025.
+            An interactive companion to India Clarke’s MS thesis, <em>{d?.meta.title ?? 'Public Money, Corporate Power, and the Ultra-Processed Food Transition'}</em>{' '}
+            (Center for Global Affairs, NYU, {d?.meta.submitted ?? 'December 2026'}; advisor {d?.meta.advisor ?? 'Professor John V. Kane'}).
           </p>
         </div>
         <div className="small">
@@ -114,7 +114,7 @@ export function Footer() {
           <strong>How to cite</strong>
           <p className="muted" style={{ margin: '0.25rem 0 0' }}>
             {d?.meta.citation ??
-              'Clarke, India. 2026. “Funding What We Regulate: Public Money, Corporate Power and the Ultra-Processed Food Transition.” MS thesis, New York University Center for Global Affairs.'}
+              'Clarke, India. 2026. “Public Money, Corporate Power, and the Ultra-Processed Food Transition.” MS thesis, Center for Global Affairs, New York University.'}
           </p>
           <p style={{ marginTop: '0.5rem' }}>
             <Link to="/methods">Methods &amp; data</Link> · <Link to="/explore">Explorer</Link>

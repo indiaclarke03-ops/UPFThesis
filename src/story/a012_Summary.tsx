@@ -10,41 +10,41 @@ export function Summary({ data }: { data: SiteData }) {
   const cards = [
     {
       act: 'act-2',
-      tag: 'H1 · How visible',
-      big: `about ${Math.round(r.h1_gap.value)}×`,
+      tag: 'Q1 · How visible',
+      big: '1 in 7',
       info: 'h1_gap',
       text: (
         <>
-          All Tier 1 money is about seven times the money to firms on the global UPF list by name: for every named dollar, about six more go to firms you cannot see.
+          dollars went to a firm you would recognise from the lender’s own disclosure as a major food company. Most went to national and regional manufacturers.
         </>
       ),
     },
     {
       act: 'act-3',
-      tag: 'H2 · Blind spot',
+      tag: 'Q2 · Screening',
       big: '0 of 10',
       info: 'h2_lists',
-      text: <>lender exclusion lists name ultra-processed food. All 10 name tobacco.</>,
+      text: <>lender exclusion lists screen out ultra-processed food or use any nutrition test. All 10 exclude tobacco.</>,
     },
     {
       act: 'act-4',
-      tag: 'H3 · Regulation',
+      tag: 'Q3 · Regulation',
       big: 'No clear change',
       info: 'did_main',
       text: (
         <>
-          in lending after binding national rules. The estimate is a null: 95% CI −{Math.abs(ci[0]).toFixed(2)} to +{ci[1].toFixed(2)}.
+          in lending after countries passed binding rules. The test finds no significant effect (95% CI −{Math.abs(ci[0]).toFixed(2)} to +{ci[1].toFixed(2)}).
         </>
       ),
     },
     {
       act: 'act-5',
-      tag: 'H4 · Same firms',
+      tag: 'Q4 · Same firms',
       big: pct(c.coi_share),
       info: 'coi_share',
       text: (
         <>
-          of the money went to groups with documented opposition to health rules ({pct(c.coi_share_without_yildiz)} without Yıldız).
+          of the money went to parent groups, such as Coca-Cola and Nestlé, with evidence of lobbying or litigation against health rules ({pct(c.coi_share_without_yildiz)} without Yıldız).
         </>
       ),
     },

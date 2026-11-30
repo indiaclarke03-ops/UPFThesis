@@ -116,8 +116,21 @@ money("Nine groups graded ≥2", "do §6", C["coi_groups_ge2_usd_m"], 2754.2)
 exact("  number of groups graded ≥2", "do §6", len(C["coi_groups_ge2"]), 9)
 for g, v in {"0": 3678.3, "2": 1665.3, "3": 1089.0}.items():
     money(f"Money by grade {g}", "do §6", C["grade_money"][g], v)
-# --- validation
-exact("κ", "do §9", (R["kappa"]["role"], R["kappa"]["upf"], R["kappa"]["upf_without_unsure"]), (0.51, 0.35, 0.55))
+# --- final thesis (Draft 7, Dec 2026) additions
+money("Band C manufacturers left out ('a further $2.7bn')", "thesis Part IV", C["band_c_mfg_usd_m"] / 1000, 2.7, tol=0.05)
+share("Top 5 countries share of money with a country ('42%')", "thesis Part IV", C["top5_countries_share_of_located"], 42.1)
+exact("Turkey deals from 2018 ('13 deals')", "thesis Part IV case", C["turkiye_after_2018"]["deals"], 13)
+money("Turkey money from 2018 ('$772.6m')", "thesis Part IV case", C["turkiye_after_2018"]["usd_m"], 772.6)
+money("Mean per group graded 2-3 ('$306m')", "thesis Part VII", C["coi_mean_ge2_usd_m"], 306.0, tol=0.5)
+money("Mean per grade-0 group ('$50m')", "thesis Part VII", C["coi_mean_g0_usd_m"], 50.4, tol=0.5)
+exact("Groups graded 0 ('73')", "thesis Part VII", C["grade_n"]["0"], 73)
+exact("No groups graded 1", "thesis Part VII", C["grade_n"].get("1", 0), 0)
+for l, (v, n) in {"IFC": (2501.3, None), "EBRD": (2428.9, None), "EIB": (1116.9, 13), "IDB Invest": (385.5, 10)}.items():
+    if n is not None:
+        exact(f"{l} Tier 1 deals (incl. supply-chain)", "thesis Table 4.1", C["by_lender"][l]["deals"], n)
+for p_, (v, n) in {"2010-13": (1070.3, 30), "2014-17": (1859.1, 37), "2022-25": (2212.9, 50)}.items():
+    money(f"Period {p_}", "thesis Figure 4.1", C["by_period"][p_]["usd_m"], v)
+    exact(f"Period {p_} deals", "thesis Figure 4.1", C["by_period"][p_]["deals"], n)
 # --- Türkiye box
 exact("Türkiye Tier 1 deals", "case box §8", C["turkiye"]["deals"], 20)
 money("Türkiye money", "case box §8", C["turkiye"]["usd_m"], 1027.9)

@@ -171,7 +171,13 @@ export interface Computed {
   grade_money: Record<string, number>
   grade_n: Record<string, number>
   turkiye: { deals: number; usd_m: number; yildiz_in_tur: number; by_lender: Record<Lender, number> }
+  turkiye_after_2018: { deals: number; usd_m: number }
+  band_c_mfg_usd_m: number
+  top5_countries_share_of_located: number
+  coi_mean_ge2_usd_m: number
+  coi_mean_g0_usd_m: number
   mexico_lawsuits: number
+  mexico_lawsuits_coca_cola: number | null
   lawsuits_total: number
   did_groups: { binding: number; none: number; n: number }
 }
@@ -183,7 +189,6 @@ export interface Results {
   h3_did_gdp: { value: number; p: number; n: number; source: string }
   h3_did_levels: { value: number; p: number; unit: string; source: string }
   h3_any_deal: { value: number; p: number; source: string }
-  kappa: { role: number; upf: number; upf_without_unsure: number; source: string }
   h4_coi: { value: number; without_yildiz: number; nine_groups_usd_m: number; source: string }
   baker_2020: { kg_per_capita_2019: Record<string, number>; growth_2009_19: Record<string, number>; source: string }
   computed: Computed
@@ -193,6 +198,9 @@ export interface Meta {
   data_version: string
   build_date: string
   title: string
+  site_title: string
+  advisor: string
+  submitted: string
   author: string
   institution: string
   citation: string
@@ -299,7 +307,8 @@ const COUNTRY_DISPLAY: Record<string, string> = {
   'Slovak Republic': 'Slovakia',
   'Lao PDR': 'Laos',
   'Viet Nam': 'Vietnam',
-  'Turkiye': 'Türkiye',
+  'Turkiye': 'Turkey',
+  'Türkiye': 'Turkey',
   "Cote d'Ivoire": "Côte d'Ivoire",
   'Congo, Dem. Rep.': 'DR Congo',
   'Congo, Rep.': 'Congo',
