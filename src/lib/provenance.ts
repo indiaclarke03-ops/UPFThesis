@@ -62,7 +62,7 @@ export const PROVENANCE: Record<string, Provenance> = {
     caveat: 'Without the 2024 Coca-Cola İçecek deal, 2022–25 is still US$1,962.9m.',
   },
   h1_gap: {
-    thesis: 'Part IV, ‘Visible vs Total Exposure’',
+    thesis: 'Part IV, ‘Recognisable vs Total Exposure’',
     label: 'The disclosure gap',
     value: '6.95: about one in seven Tier 1 dollars goes to a borrower among the 30 largest global food and beverage manufacturers (4.64 counting researched parent companies)',
     dataset: DEALS + ' (row-level list matches are licensed and not published)',
@@ -79,7 +79,7 @@ export const PROVENANCE: Record<string, Provenance> = {
     caveat: 'IDB Invest has no Tier 1 borrower named on the list, so the ratio is undefined.',
   },
   named_deals: {
-    thesis: 'Part IV, ‘Visible vs Total Exposure’',
+    thesis: 'Part IV, ‘Recognisable vs Total Exposure’',
     label: 'Deals carrying a listed name',
     value: '12 of 153 Tier 1 deals',
     dataset: DEALS,

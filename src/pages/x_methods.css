@@ -244,3 +244,409 @@
   outline: 2px solid var(--copper);
   outline-offset: 1px;
 }
+
+/* ---------------- Where every number comes from (x_provenance.tsx) */
+.xp8-h {
+  scroll-margin-top: calc(var(--nav-h) + 20px);
+  margin-top: 2.5rem !important;
+  padding-top: 1.25rem;
+  border-top: 1px dashed var(--rule);
+}
+.xp8-mini {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 0.5rem;
+  margin: 1rem 0 0.5rem;
+}
+.xp8-mini a {
+  display: block;
+  padding: 0.55rem 0.75rem;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--copper);
+  border-radius: var(--radius);
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+}
+.xp8-mini a:hover {
+  background: var(--paper-deep);
+}
+.xp8-var {
+  display: inline-block;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.78rem;
+  line-height: 1.3;
+  padding: 0.08rem 0.4rem;
+  margin: 0 0.15rem 0.2rem 0;
+  border-radius: 999px;
+  background: #e8eef6;
+  color: var(--navy);
+  border: 1px solid #c9d6e8;
+  text-decoration: none;
+  word-break: break-all;
+}
+a.xp8-var:hover {
+  background: var(--navy);
+  color: #fff;
+}
+.xp8-var-demo {
+  cursor: default;
+}
+.xp8-vars {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.1rem;
+  margin-top: 0.35rem;
+}
+.xp8-vars code {
+  font-size: 0.75rem !important;
+  margin-right: 0.2rem;
+}
+.xp8-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-right: 0.4rem;
+}
+
+/* funnel */
+.xp8-funnel {
+  list-style: none;
+  padding: 0;
+  margin: 1.25rem 0 1.5rem;
+  display: grid;
+  gap: 0.5rem;
+}
+.xp8-funnel li {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: center;
+}
+.xp8-funnel-bar {
+  width: var(--w);
+  min-width: 11rem;
+  background: var(--ink);
+  color: #fff;
+  border-radius: var(--radius);
+  padding: 0.55rem 0.8rem;
+  font-size: 0.88rem;
+}
+.xp8-funnel li:last-child .xp8-funnel-bar {
+  background: var(--copper);
+}
+.xp8-funnel-bar b {
+  font-family: var(--serif);
+  font-size: 1.2rem;
+  margin-right: 0.25rem;
+}
+.xp8-funnel p {
+  margin: 0;
+  color: var(--muted);
+}
+
+/* steps */
+.xp8-steps {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  position: relative;
+}
+.xp8-step {
+  display: grid;
+  grid-template-columns: 2.2rem minmax(0, 1fr);
+  gap: 0.9rem;
+  padding-bottom: 1.1rem;
+  position: relative;
+}
+.xp8-step:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 1.1rem;
+  top: 2.2rem;
+  bottom: 0;
+  width: 2px;
+  background: var(--rule);
+}
+.xp8-step-n {
+  display: grid;
+  place-items: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 50%;
+  background: var(--card);
+  border: 2px solid var(--copper);
+  color: var(--copper-text);
+  font-weight: 700;
+  font-family: var(--serif);
+  position: relative;
+}
+.xp8-step h4 {
+  margin: 0.3rem 0 0.25rem;
+  font-size: 1rem;
+}
+.xp8-step p {
+  margin: 0 0 0.4rem;
+}
+.xp8-step dl {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.2rem 0.8rem;
+  margin: 0;
+  font-size: 0.84rem;
+}
+.xp8-step dt {
+  font-weight: 650;
+  color: var(--muted);
+}
+.xp8-step dd {
+  margin: 0;
+}
+
+/* one deal */
+.xp8-trace {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--card);
+  overflow: hidden;
+}
+.xp8-trace li {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr);
+  gap: 1rem;
+  padding: 0.7rem 1rem;
+  border-top: 1px solid var(--rule);
+}
+.xp8-trace li:first-child {
+  border-top: 0;
+}
+.xp8-trace li:last-child {
+  background: #fbf1e9;
+}
+.xp8-trace-k {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--copper-text);
+  padding-top: 0.2rem;
+}
+.xp8-trace p {
+  margin: 0;
+}
+
+/* recipes */
+.xp8-recipes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 0.9rem;
+  margin-top: 1rem;
+}
+.xp8-recipe {
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  padding: 0.9rem 1rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+}
+.xp8-recipe-q {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--copper-text);
+}
+.xp8-recipe-v {
+  font-family: var(--serif);
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.xp8-recipe h4 {
+  margin: 0;
+  font-size: 0.98rem;
+}
+.xp8-recipe p {
+  margin: 0;
+  font-size: 0.9rem;
+}
+.xp8-calc {
+  background: var(--paper-deep);
+  border-radius: 4px;
+  padding: 0.5rem 0.65rem;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.85rem !important;
+}
+.xp8-stata {
+  margin: 0.2rem 0 0;
+  background: var(--ink);
+  color: #e9b48f;
+  border-radius: 4px;
+  padding: 0.5rem 0.65rem;
+  font-size: 0.76rem;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.xp8-stata code {
+  background: transparent !important;
+  color: inherit;
+  padding: 0;
+}
+
+/* files tabs */
+.xp8-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 1rem 0 0;
+}
+.xp8-tabs button {
+  font: inherit;
+  font-size: 0.82rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  padding: 0.4rem 0.7rem;
+  border: 1px solid var(--rule);
+  border-bottom: 0;
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: var(--paper-deep);
+  color: var(--muted);
+  cursor: pointer;
+}
+.xp8-tabs button.on {
+  background: var(--card);
+  color: var(--ink);
+  font-weight: 700;
+  box-shadow: inset 0 3px 0 var(--copper);
+}
+.xp8-file {
+  border: 1px solid var(--rule);
+  border-radius: 0 var(--radius) var(--radius) var(--radius);
+  background: var(--card);
+  padding: 0.9rem 1rem;
+}
+.xp8-file-meta {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0 0 0.75rem;
+}
+.xp8-file-meta dt {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.xp8-file-meta dd {
+  margin: 0.15rem 0 0;
+  font-size: 0.9rem;
+}
+.xp8-vartable tr {
+  scroll-margin-top: calc(var(--nav-h) + 40px);
+  transition: background 600ms;
+}
+.xp8-vartable tr.hl {
+  background: #fbe6d6;
+}
+
+/* registry */
+.xp8-reg-group h4 {
+  margin: 1.4rem 0 0.5rem;
+  font-size: 0.92rem;
+}
+.xp8-reg {
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--card);
+  margin-bottom: 0.4rem;
+}
+.xp8-reg summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 1rem;
+  padding: 0.55rem 0.8rem;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+.xp8-reg-l {
+  font-weight: 650;
+}
+.xp8-reg-v {
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+.xp8-reg dl {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.35rem 1rem;
+  margin: 0;
+  padding: 0.2rem 0.8rem 0.8rem;
+  font-size: 0.86rem;
+}
+.xp8-reg dt {
+  font-weight: 650;
+  color: var(--muted);
+}
+.xp8-reg dd {
+  margin: 0;
+}
+
+/* checks */
+.xp8-checks {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.xp8-checks li {
+  padding: 0.6rem 0.8rem 0.6rem 2.2rem;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  position: relative;
+}
+.xp8-checks li::before {
+  content: '✓';
+  position: absolute;
+  left: 0.8rem;
+  top: 0.6rem;
+  color: var(--reg-bind);
+  font-weight: 800;
+}
+
+@media (max-width: 640px) {
+  .xp8-funnel li {
+    grid-template-columns: 1fr;
+    gap: 0.25rem;
+  }
+  .xp8-funnel-bar {
+    width: 100%;
+  }
+  .xp8-trace li {
+    grid-template-columns: 1fr;
+    gap: 0.25rem;
+  }
+  .xp8-recipes {
+    grid-template-columns: 1fr;
+  }
+  .xp8-file-meta {
+    grid-template-columns: 1fr;
+  }
+  .xp8-reg summary,
+  .xp8-reg dl,
+  .xp8-step dl {
+    grid-template-columns: 1fr;
+    gap: 0.15rem;
+  }
+}

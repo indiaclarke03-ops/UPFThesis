@@ -9,8 +9,8 @@ import { Link, useLocation } from 'react-router-dom'
 import { Term } from '../components/Term'
 import { Skeleton } from '../components/ui'
 import { useData } from '../lib/data'
-import { PROVENANCE } from '../lib/provenance'
 import { bandColor } from '../lib/tokens'
+import { ProvenanceSection } from './x_provenance'
 import { BIBLIOGRAPHY, DATA_SOURCES, type Source } from './x_sources'
 import './x_methods.css'
 
@@ -52,12 +52,12 @@ const QUESTIONS = [
 ] as const
 
 const DATA_TABLE = [
-  ['Lender deals', 'IFC Project Information Portal, EBRD Investments, EIB Project List, IDB Invest (IATI) project files', 'Every commitment: company, country, year and amount'],
-  ['UPF firm evidence', 'Euromonitor Passport 2024, company product lists and lender project descriptions', 'Share of each firm’s sales classified as NOVA 4 (Euromonitor values are licensed and not shown here)'],
-  ['Regulation', 'GFRP (UNC), WHO Global Health Observatory, NOURISHING (WCRF), WHO sodium report 2023', 'Country-level UPF regulation, binding or voluntary'],
-  ['Exclusion lists', 'DFI policy documents, Norway GPFG, ATNi', 'Are UPFs on any exclusion list? Which other products are screened out?'],
-  ['Country-level data', 'World Bank WDI and income classifications, ECB exchange rates, US GDP deflator', 'Population, GDP per person, income group, constant 2024 US$'],
-  ['Conflict of interest', 'Lighthouse Reports food-industry litigation data, Lancet series interest-group memberships, lobbying and trade-association evidence', 'An opposition grade for each parent group'],
+  ['Lender deals', 'IFC Project Information Portal, EBRD Investments, EIB Project List, IDB Invest (IATI) project files', 'Every commitment: company, country, year and amount', '32,370 project records → 1,018 food deals → 153 Tier 1'],
+  ['UPF firm evidence', 'Euromonitor Passport 2024, company product lists and lender project descriptions', 'Share of each firm’s sales classified as NOVA 4 (Euromonitor values are licensed and not shown here)', 'Every food-manufacturing borrower'],
+  ['Regulation', 'GFRP (UNC), WHO Global Health Observatory, NOURISHING (WCRF), WHO sodium report 2023', 'Country-level UPF regulation, binding or voluntary, with the year it came into force', 'One designated source per type of rule'],
+  ['Exclusion lists', 'DFI policy documents, Norway GPFG, ATNi', 'Are UPFs on any exclusion list? Which other products are screened out?', '10 lender lists + benchmarks'],
+  ['Country-level data', 'World Bank WDI and income classifications, ECB exchange rates, US GDP deflator', 'Population, GDP per person, income group, constant 2024 US$', '223 countries × 16 years'],
+  ['Conflict of interest', 'Lighthouse Reports food-industry litigation data, Lancet series interest-group memberships, lobbying and trade-association evidence', 'An opposition grade for each parent group', '239 lawsuits; 82 parent groups'],
 ] as const
 
 function Ref({ s }: { s: Source }) {
@@ -148,6 +148,12 @@ export default function Methods() {
             its Stata do-file. The site only adds, counts and divides; it never estimates a statistic of its own.
           </p>
           <p className="small muted" style={{ maxWidth: 760 }}>
+            <a href="#provenance" onClick={go('provenance')}>
+              <strong>Where every number comes from →</strong>
+            </a>{' '}
+            the pipeline, one deal traced step by step, every variable and the calculation behind each headline figure.
+          </p>
+          <p className="small muted" style={{ maxWidth: 760 }}>
             {data.meta.author} · MS in Global Affairs, Center for Global Affairs, NYU · {data.meta.submitted} · Advisor: {data.meta.advisor}
           </p>
         </div>
@@ -209,23 +215,26 @@ export default function Methods() {
                     <th>Data</th>
                     <th>Source</th>
                     <th>What it gives</th>
+                    <th>How much</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {DATA_TABLE.map(([d, src, what]) => (
+                  {DATA_TABLE.map(([d, src, what, size]) => (
                     <tr key={d}>
                       <td>
                         <strong>{d}</strong>
                       </td>
                       <td>{src}</td>
                       <td>{what}</td>
+                      <td className="small">{size}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
             <p className="small muted">
-              Links to every source are under <a href="#data-sources" onClick={go('data-sources')}>Data sources</a> and the{' '}
+              How each source becomes a number is set out step by step under{' '}
+              <a href="#provenance" onClick={go('provenance')}>Where every number comes from</a>. Links to every source are under <a href="#data-sources" onClick={go('data-sources')}>Data sources</a> and the{' '}
               <a href="#references" onClick={go('references')}>bibliography</a>.
             </p>
           </section>
@@ -513,42 +522,7 @@ export default function Methods() {
             </ul>
           </section>
 
-          <section id="provenance">
-            <h2>Where every number comes from</h2>
-            <p className="small muted">The same entries open from every ⓘ on the site.</p>
-            <div className="xm-prov">
-              <table className="data-table">
-                <thead>
-                  <tr>
-                    <th>Figure</th>
-                    <th>Value</th>
-                    <th>Source</th>
-                    <th>Dataset and filter</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {Object.entries(PROVENANCE).map(([id, p]) => (
-                    <tr key={id}>
-                      <td>
-                        <strong>{p.label}</strong>
-                        {p.thesis && <div className="muted small">Thesis: {p.thesis}</div>}
-                      </td>
-                      <td>{p.value}</td>
-                      <td>
-                        {p.source}
-                        {p.decision && <div className="muted">{p.decision}</div>}
-                      </td>
-                      <td className="small">
-                        <code>{p.dataset}</code>
-                        <div className="muted">{p.filter}</div>
-                        {p.caveat && <div className="xm-caveat">{p.caveat}</div>}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </section>
+          <ProvenanceSection data={data} />
 
           <section id="version">
             <h2>Data version &amp; downloads</h2>
