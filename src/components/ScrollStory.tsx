@@ -33,27 +33,24 @@ export function ScrollStory({
   const boxRef = useRef<HTMLDivElement>(null)
   const fitRef = useRef<HTMLDivElement>(null)
 
-  // Phone/tablet: the sticky graphic has a capped height. Instead of clipping a
-  // tall chart (and cutting off its last rows or caption), scale it down to fit.
+  // The sticky graphic has a fixed height (one screen on desktop, capped on
+  // phone/tablet). A chart taller than that would be clipped or spill over the
+  // content below the story, so scale it down to fit instead.
   useLayoutEffect(() => {
     const box = boxRef.current
     const fit = fitRef.current
     if (!box || !fit) return
     const mq = window.matchMedia('(max-width: 900px)')
     const apply = () => {
-      if (!mq.matches) {
-        box.classList.remove('is-clipped')
-        fit.style.transform = ''
-        fit.style.marginBottom = ''
-        return
-      }
+      const small = mq.matches
       const cs = getComputedStyle(box)
-      const cap = parseFloat(cs.maxHeight) - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)
+      // desktop: the sticky box is one screen tall; phone/tablet: it has a max-height
+      const cap = (small ? parseFloat(cs.maxHeight) : box.clientHeight) - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)
       const jumpEl = box.querySelector<HTMLElement>('.step-jump')
       const jumpH = jumpEl ? jumpEl.offsetHeight + parseFloat(getComputedStyle(jumpEl).marginBottom) : 0
       const natural = fit.offsetHeight
       const avail = cap - jumpH
-      const k = natural > avail && avail > 0 ? Math.max(0.7, avail / natural) : 1
+      const k = natural > avail && avail > 0 ? Math.max(small ? 0.7 : 0.6, avail / natural) : 1
       fit.style.transform = k < 1 ? `scale(${k})` : ''
       fit.style.marginBottom = k < 1 ? `${-(natural * (1 - k))}px` : ''
       // still taller than the cap at the smallest scale: fade the bottom edge instead of a hard cut

@@ -377,6 +377,24 @@ svg text {
   min-width: 0;
   transform-origin: top center;
 }
+/* a graphic still too tall at its smallest scale: clip with a soft edge, never spill */
+.scrolly-graphic.is-clipped {
+  overflow: hidden;
+}
+.scrolly-graphic.is-clipped::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 32px;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(247, 245, 241, 0), var(--paper));
+}
+.dark .scrolly-graphic.is-clipped::after {
+  background: linear-gradient(180deg, rgba(11, 20, 38, 0), var(--night));
+}
+
 .scrolly-steps {
   padding: 35vh 0 45vh;
 }
@@ -439,19 +457,6 @@ svg text {
     .scrolly-graphic {
       max-height: 58vh;
     }
-  }
-  .scrolly-graphic.is-clipped::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 32px;
-    pointer-events: none;
-    background: linear-gradient(180deg, rgba(247, 245, 241, 0), var(--paper));
-  }
-  .dark .scrolly-graphic.is-clipped::after {
-    background: linear-gradient(180deg, rgba(11, 20, 38, 0), var(--night));
   }
   .dark .scrolly-graphic {
     background: var(--night);

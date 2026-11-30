@@ -164,6 +164,13 @@
 .rail:not(:hover) li:not(.on) .rail-label {
   opacity: 0;
 }
+/* when the margin beside the content is narrow, the active label would sit on
+   top of charts and text: show it only while the reader hovers or focuses the rail */
+@media (max-width: 1599px) {
+  .rail:not(:hover) li.on .rail-label {
+    opacity: 0;
+  }
+}
 @media (max-width: 1100px) {
   .rail {
     display: none;
