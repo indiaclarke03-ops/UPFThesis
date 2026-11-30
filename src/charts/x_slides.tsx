@@ -24,7 +24,7 @@ export function GapGrid({ data, reveal }: { data: SiteData; reveal: boolean }) {
   const s = 34
   const rows = Math.ceil(units.length / cols)
   return (
-    <svg viewBox={`0 0 ${cols * s} ${rows * s}`} style={{ width: '100%', maxHeight: '58vh' }} role="img" aria-label="153 Tier 1 deals; 12 carry the name of a listed global UPF company">
+    <svg viewBox={`0 0 ${cols * s} ${rows * s}`} style={{ width: '100%', maxHeight: '58vh' }} role="img" aria-label="153 Tier 1 deals; 12 name a borrower on the list of the 30 largest food and beverage manufacturers">
       {units.map((u, i) => (
         <m.circle
           key={i}
@@ -47,8 +47,8 @@ export function NovaStrip() {
   const groups = [
     { n: 1, t: 'Unprocessed or minimally processed', e: 'fruit, milk, eggs, rice' },
     { n: 2, t: 'Processed culinary ingredients', e: 'oil, butter, sugar, salt' },
-    { n: 3, t: 'Processed foods', e: 'cheese, canned fish, fresh bread' },
-    { n: 4, t: 'Ultra-processed', e: 'soft drinks, biscuits, instant noodles, packaged snacks' },
+    { n: 3, t: 'Processed foods', e: 'cheese, canned fish, simple fresh bread' },
+    { n: 4, t: 'Ultra-processed', e: 'soft drinks, packaged snacks, sweets, mass-produced bread, instant soups' },
   ]
   return (
     <div className="xp-nova">

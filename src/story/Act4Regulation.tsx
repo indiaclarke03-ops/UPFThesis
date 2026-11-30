@@ -4,6 +4,7 @@ import { RegPanel } from '../charts/a34_RegPanel'
 import { statusIn } from '../charts/a34_RegSpread'
 import { SwimlaneSet } from '../charts/a34_Swimlane'
 import { Info } from '../components/Info'
+import { Term } from '../components/Term'
 import { ScrollStory } from '../components/ScrollStory'
 import { ActEnd, ChartFrame, CountUp } from '../components/ui'
 import { exploreHref } from '../lib/aggregate'
@@ -14,7 +15,7 @@ import './a34.css'
 
 const SPREAD_YEARS = [2005, 2012, 2019, 2025]
 
-/** Act 4 · H3: does regulation change the flow? */
+/** Act 4 · Question 3 (thesis Part VI): does binding regulation change public lending? */
 export default function Act4Regulation({ data }: { data: SiteData }) {
   const c = data.results.computed
   const r = data.results.h3_did_main
@@ -27,13 +28,15 @@ export default function Act4Regulation({ data }: { data: SiteData }) {
 
   const spreadSteps = [
     <p key="0">
-      Governments have plenty of tools: <strong>sugary-drink taxes, warning labels, limits on marketing to children, salt and trans-fat limits</strong>. In 2005, {nBind(2005)} countries had a binding one.
+      Governments have plenty of tools: <strong>sugary-drink taxes, front-of-pack warning labels, limits on marketing to children, salt and
+      trans-fat limits</strong>. In 2005, {nBind(2005)} countries had a <Term id="binding">binding</Term> one.
     </p>,
     <p key="1">
       By 2012 the number reached <strong>{nBind(2012)}</strong>. Mexico’s soda tax and Chile’s warning labels were still to come.
     </p>,
     <p key="2">
-      2013–2019 is the wave our test uses: <strong>{sampleNew} countries</strong> where lenders made food deals brought in their first binding rule.
+      2013–2019 is the wave the test uses: <strong>{sampleNew} countries</strong> where lenders made food deals brought in their first binding
+      rule in these years.
     </p>,
     <p key="3">
       By 2025, <strong>{nBind(2025)} countries</strong> had at least one binding UPF rule. Regulating these products is now ordinary policy.
@@ -42,32 +45,34 @@ export default function Act4Regulation({ data }: { data: SiteData }) {
 
   const didSteps = [
     <p key="0">
-      The test asks one question: <strong>after a country brought in binding rules, did public lending to UPF firms fall</strong>, compared with
-      countries that never regulated?
+      The test asks one question: <strong>after a country brought in binding rules, did public lending to UPF manufacturers change</strong>,
+      compared with countries that never regulated? It takes two snapshots per country, one before and one after, and leaves out the years
+      in between, when the rules arrived.
     </p>,
     <p key="1">
-      Two groups. <strong>{c.did_groups.binding} countries</strong> brought in a first binding rule in 2013–19; <strong>{c.did_groups.none}</strong> had
-      none at any point. Each is measured before and after.
+      Two groups. <strong>{c.did_groups.binding} countries</strong> brought in their first binding rule in 2013–19;{' '}
+      <strong>{c.did_groups.none}</strong> had no binding or voluntary measure at any point from 2010 to 2025.
       <Info id="did_main" />
     </p>,
     <p key="2">
-      The averages. Lending in no-rule countries stayed flat. In countries that regulated, it <strong>rose</strong>. Each faint line is one
-      country; most sit at zero.
+      The averages. In countries with no rules, lending stayed flat at about 0.8. In countries that regulated, it <strong>rose</strong>,
+      from about 1.6 to 2.8. Each faint line is one country; many sit at zero.
     </p>,
     <p key="3">
-      If regulation steered lenders away, the teal line would bend down, below the dashed path. It does the opposite. The gap is the
-      estimate: <strong>+{r.value.toFixed(2)} log points</strong>.
+      If regulation steered lenders away, the teal line would bend down, below the dashed “no difference” path. It ends above it. That gap is
+      the estimate: <strong>+{r.value.toFixed(2)} log points</strong>. But the shaded bar shows how uncertain it is: it stretches across the
+      no-difference point, so the gap cannot be told apart from chance.
     </p>,
   ]
 
   return (
     <section className="act" id="act-4" aria-labelledby="act-4-title">
       <div className="act-header">
-        <span className="act-num">Act 4 · Hypothesis 3, the main test</span>
+        <span className="act-num">Act 4 · Question 3 · Thesis Part VI</span>
         <h2 id="act-4-title">Does regulation change the flow?</h2>
         <p className="lede">
-          If binding health rules signal that a market is turning against ultra-processed food, public lenders might lend less there. We
-          tested it.
+          Does public lending to ultra-processed food manufacturers fall once a country brings in binding health rules? Either answer matters: a
+          fall would show national rules reach public lenders; no fall would show they do not.
         </p>
       </div>
 
@@ -85,7 +90,7 @@ export default function Act4Regulation({ data }: { data: SiteData }) {
               sub={phone ? undefined : 'UPF rules in force each year. Scroll to move through time, or take the controls: play, pick a measure, overlay the money.'}
               summary={`Countries with a binding UPF rule in force: ${nBind(2005)} in 2005, ${nBind(2012)} in 2012, ${nBind(2019)} in 2019 and ${nBind(2025)} in 2025.`}
               table={{ head: ['Year', 'Countries with a binding rule'], rows: d3.range(2000, 2026).map((y) => [y, nBind(y)]) }}
-              source={phone ? 'H4-core events (Reg_Events).' : 'H4-core regulation events, one designated source per domain (Reg_Events).'}
+              source={phone ? 'Core regulation measures (GFRP, WHO, NOURISHING).' : 'Core regulation measures, one designated source per type: GFRP (labels, taxes), WHO GHO and NOURISHING (trans fat, marketing), WHO sodium report (salt).'}
             >
               <RegPanel data={data} scrollYear={year} />
             </ChartFrame>
@@ -116,8 +121,33 @@ export default function Act4Regulation({ data }: { data: SiteData }) {
       <div className="a34-block" style={{ marginBottom: 0 }}>
         <div className="a34-block-head">
           <div className="kicker">The test, step by step</div>
-          <h3 className="a34-subhead">A difference-in-differences design</h3>
-          <p>Compare how lending changed in countries that regulated with how it changed in countries that did not.</p>
+          <h3 className="a34-subhead">
+            A <Term id="did">difference-in-differences</Term> test
+          </h3>
+          <p>Compare how lending changed in countries that regulated with how it changed, over the same years, in countries that did not.</p>
+        </div>
+        <div className="a34-design">
+          <div>
+            <span className="k">Who</span>
+            <h4>Two groups of countries</h4>
+            <p>
+              {c.did_groups.binding} whose first binding rule came into force in 2013–2019, and {c.did_groups.none} with no binding or voluntary
+              measure, 2010–2025. Countries already regulating by 2012, or starting in 2020 or later, are left out.
+            </p>
+          </div>
+          <div>
+            <span className="k">When</span>
+            <h4>Two periods</h4>
+            <p>Before: 2010–12. After: 2020–25. The years 2013–19, when the rules arrived, sit in between.</p>
+          </div>
+          <div>
+            <span className="k">What is measured</span>
+            <h4>Tier 1 money per 1,000 people</h4>
+            <p>
+              Averaged over each period and logged as ln(1 + Y), so countries with no money stay in and a few very large deals do not dominate.
+              Errors are clustered by country.
+            </p>
+          </div>
         </div>
       </div>
       <ScrollStory
@@ -133,9 +163,9 @@ export default function Act4Regulation({ data }: { data: SiteData }) {
               head: ['Country', 'Group', 'Before ln(1+Y)', 'After ln(1+Y)'],
               rows: data.did.countries.map((k) => [k.name, k.binding ? 'Binding' : 'None', k.pre.toFixed(2), k.post.toFixed(2)]),
             }}
-            source="did_long.dta (Stata Part A). Means are display averages; the estimate is from the regression."
+            source="Group means match the thesis’s predicted values (Figure 6.2). The estimate and interval are from the Stata regression (Table 6.1); the site does not estimate them."
           >
-            <DidExplainer did={data.did} step={step} estimate={r.value} />
+            <DidExplainer did={data.did} step={step} estimate={r.value} ci={r.ci} />
           </ChartFrame>
         )}
       />
@@ -144,41 +174,53 @@ export default function Act4Regulation({ data }: { data: SiteData }) {
       <div className="result-hero" id="act-4-result">
         <div className="kicker">The result</div>
         <p className="result-statement">
-          No sign that binding rules reduced public lending to UPF firms. The interval is wide, so a modest effect either way cannot be ruled
-          out.
+          No evidence that public lending to UPF manufacturers changed after binding regulation. The estimate is positive but not
+          statistically significant, so the test fails to reject the null of no effect.
           <Info id="did_main" />
         </p>
         <div className="result-stats tabular">
           <span>Estimate <b>+{r.value.toFixed(2)}</b> log points</span>
-          <span>95% CI <b>−{Math.abs(r.ci[0]).toFixed(2)} to +{r.ci[1].toFixed(2)}</b></span>
-          <span>p = <b>{r.p.toFixed(3)}</b></span>
+          <span><Term id="ci">95% CI</Term> <b>−{Math.abs(r.ci[0]).toFixed(2)} to +{r.ci[1].toFixed(2)}</b></span>
+          <span>p = <b>{r.p.toFixed(2)}</b></span>
           <span>N = <b>{r.n}</b> ({r.groups.binding} binding, {r.groups.none} none; errors clustered by country)</span>
         </div>
         <div ref={ciRef}>
         <ChartFrame
           summary={`Difference-in-differences estimate +${r.value} log points with a 95% confidence interval from ${r.ci[0]} to ${r.ci[1]}. The interval includes zero.`}
-          source={`do-file §4c · decision D066 · ${r.model}`}
+          source={`Thesis Table 6.1 · ${r.model}`}
         >
           <CiPlot b={r.value} lo={r.ci[0]} hi={r.ci[1]} p={r.p} n={r.n} play={ciSeen} />
         </ChartFrame>
         </div>
 
-        <div className="result-grid">
-          <div className="card">
-            <div className="kicker">Why this still matters</div>
-            <p style={{ marginBottom: 0 }}>
-              A null result is informative (Abadie 2020). Binding national rules are the strongest signal a government can send about a
-              product. If even they leave public lending unchanged, nothing else in the lenders’ process is likely to redirect it.
-            </p>
-          </div>
-          <div className="card">
-            <span className="argument-flag">Interpretation · argument</span>
-            <p style={{ margin: '0.6rem 0 0' }}>
-              Lenders price credit risk, not health risk. The evidence from Chile’s labelling law shows no clear financial harm to
-              manufacturers, so nothing in a credit appraisal flags a regulated firm as a worse borrower.
-            </p>
-          </div>
+        <div className="a34-takeaway" role="note" style={{ margin: '1.5rem 0 0' }}>
+          <span className="a34-takeaway-k">In plain terms</span>
+          <p>
+            Countries that brought in binding rules did not see public lending to these firms fall. If anything it rose, but the result is too
+            uncertain to say it rose either. Binding rules and public lending appear to run on separate tracks.
+          </p>
         </div>
+
+        <h3 className="a34-subhead" style={{ fontSize: '1.35rem', margin: '2.2rem 0 0.9rem' }}>
+          Why lending might not respond
+        </h3>
+        <ul className="a34-why">
+          <li>
+            <b>Rules target shoppers, not lenders</b>
+            Warning labels and taxes change what consumers buy, not how manufacturers are financed. Lenders use their own criteria unless they
+            choose to align with national rules.
+          </li>
+          <li>
+            <b>The markets are already mature</b>
+            Many countries in the sample are far along the shift to ultra-processed diets. Demand is established and profitable, and rules from
+            2013 onwards may have come too late to change lending incentives.
+          </li>
+          <li>
+            <b>Too few low-income countries</b>
+            Regulation might matter most where the industry is still growing. Low-income countries are too small a share of the sample to test
+            separately, a question for future research.
+          </li>
+        </ul>
 
         <details className="a34-drawer">
           <summary>Robustness checks and methods notes</summary>
@@ -194,31 +236,35 @@ export default function Act4Regulation({ data }: { data: SiteData }) {
               </thead>
               <tbody>
                 <tr>
-                  <td>Main: ln(1 + Y), clustered by country <Info id="did_main" /></td>
+                  <td>Main: ln(1 + Y), errors clustered by country <Info id="did_main" /></td>
                   <td className="n">+{r.value.toFixed(3)} log points</td>
                   <td className="n">{r.p.toFixed(3)}</td>
                   <td className="n">{r.n}</td>
                 </tr>
                 <tr>
-                  <td>+ log GDP per person <Info id="did_gdp" /></td>
+                  <td>Adding log GDP per person <Info id="did_gdp" /></td>
                   <td className="n">+{gdp.value.toFixed(3)} log points</td>
                   <td className="n">{gdp.p.toFixed(3)}</td>
                   <td className="n">{gdp.n}</td>
                 </tr>
                 <tr>
-                  <td>Y in levels (US$ per 1,000 people) <Info id="did_levels" /></td>
-                  <td className="n">−{Math.abs(lev.value).toFixed(1)} US$ per 1,000</td>
+                  <td>Money in dollars, not logs (US$ per 1,000 people) <Info id="did_levels" /></td>
+                  <td className="n">−{Math.abs(lev.value).toFixed(2)} US$ per 1,000</td>
                   <td className="n">{lev.p.toFixed(3)}</td>
                   <td className="n">{r.n}</td>
                 </tr>
               </tbody>
             </table>
-            <p>None is significant; even the sign changes with the units, which is why the site reports the null and its interval, not a size.</p>
+            <p>
+              Adding national income barely moves the estimate, so income differences between the groups do not explain the result. Measuring
+              money in dollars rather than logs reverses its direction. The checks disagree on direction and none is significant: there is no
+              robust evidence of an effect either way. That is why the site reports the null and its interval, not a size.
+            </p>
             <ul>
-              <li><b>ln(1 + Y) with zeros.</b> Most country-periods have no Tier 1 money, so the size of a log effect depends on the units chosen (Chen &amp; Roth 2024). Read the sign and the interval, never a percentage.</li>
-              <li><b>Two periods, not sixteen years.</b> Averaging each country into one “before” and one “after” avoids serial-correlation problems (Bertrand, Duflo &amp; Mullainathan 2004) and the bias of staggered timing (Goodman-Bacon 2021).</li>
-              <li><b>Clustered errors.</b> Standard errors are clustered by country; with 52 clusters this is adequate but not generous (Cameron &amp; Miller 2015).</li>
-              <li><b>Parallel trends.</b> The design assumes both groups would have moved together without the rules. Pre-trend tests have low power, so treat this with caution (Roth 2022).</li>
+              <li><b>A short “before”.</b> The lending data start in 2010, so the pre-period is only three years.</li>
+              <li><b>52 countries.</b> Countries that regulated before the window are left out, which limits the test’s power.</li>
+              <li><b>Association, not cause.</b> The test, like the thesis, measures association, not causal effects.</li>
+              <li><b>Read the sign and the interval, never a percentage.</b> Most country-periods have no Tier 1 money, so the size of a log effect depends on the units chosen.</li>
             </ul>
             <TrendMini data={data} />
             <p className="small muted" style={{ marginTop: '0.75rem' }}>
@@ -228,12 +274,12 @@ export default function Act4Regulation({ data }: { data: SiteData }) {
         </details>
       </div>
 
-      <ActEnd to={exploreHref({ binding: 'yes' })} label="Explore this: deals approved under binding rules" />
+      <ActEnd to={exploreHref({ binding: 'yes' })} label="Explore this: deals approved where binding rules were already in force" />
     </section>
   )
 }
 
-/** Yearly group means (Figure 6.2 equivalent). Noisy: most country-years are zero. */
+/** Yearly group means (thesis Figure 6.1). Noisy: most country-years are zero. */
 function TrendMini({ data }: { data: SiteData }) {
   const [ref, { width }] = useSize<HTMLDivElement>()
   const H = 200
@@ -245,8 +291,11 @@ function TrendMini({ data }: { data: SiteData }) {
   const series = [0, 1].map((b) => data.did.trend.filter((d) => d.binding === b))
   return (
     <div ref={ref}>
-      <div className="small" style={{ fontWeight: 650 }}>Yearly averages by group (parallel-trends check)</div>
-      <div className="small muted">Mean ln(1 + US$ per 1,000 people). Noisy: most country-years are zero.</div>
+      <div className="small" style={{ fontWeight: 650 }}>Yearly averages by group (thesis Figure 6.1)</div>
+      <div className="small muted">
+        Mean ln(1 + US$ per 1,000 people); shaded years are the 2013–19 window when rules arrived. Both groups start at a similar level in 2010;
+        the binding group then swings between 0 and 1.8 before the window. Noisy: most country-years are zero.
+      </div>
       {width > 0 && (
         <svg width={width} height={H} role="img" aria-label="Yearly mean of logged Tier 1 money per 1,000 people for binding and no-rule countries, 2010 to 2025">
           <rect x={x(2012.5)} width={x(2019.5) - x(2012.5)} y={mg.t} height={H - mg.t - mg.b} fill="#EFEBE3" />

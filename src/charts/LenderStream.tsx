@@ -29,7 +29,7 @@ export interface LenderStreamProps {
   showCci?: boolean
   height?: number
   dark?: boolean
-  /** overlay period-average steps and the 2010–13 → 2022–25 change arrow */
+  /** overlay period-average steps, the zig-zag through them and the 2021 dip */
   trend?: boolean
   /** label the two largest years */
   peaks?: boolean
@@ -166,16 +166,11 @@ export function LenderStream({ deals, mode = 'periods', highlight = null, showCc
             {trend &&
               (() => {
                 const avgs = periodTotals.map((p) => ({ ...p, avg: p.usd / (p.y1 - p.y0 + 1) }))
-                const first = avgs[0]
-                const last = avgs[avgs.length - 1]
-                const ratio = first.avg > 0 ? last.avg / first.avg : 0
-                const word = ratio >= 1.8 && ratio < 2.3 ? 'roughly doubled' : ratio >= 2.3 ? `about ×${ratio.toFixed(1)}` : ratio > 1 ? `up ×${ratio.toFixed(1)}` : 'down'
-                const xa = x(first.y1) - 6
-                const xb = x(last.y0) + 6
-                const ya = y(first.avg)
-                const yb = y(last.avg)
-                const midX = (xa + xb) / 2
-                const lift = Math.min(ya, yb) - 46
+                const mids = avgs.map((p) => [(x(p.y0) + x(p.y1)) / 2, y(p.avg)] as const)
+                const r21 = rows.find((r) => r.year === 2021)
+                const t21 = r21 ? LENDERS.reduce((s2, l) => s2 + r21[l], 0) : 0
+                const pillW = width < 560 ? 196 : 230
+                const pillX = Math.max(pillW / 2, iw - pillW / 2)
                 return (
                   <m.g initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: dur, delay: reduce ? 0 : 0.25 }} pointerEvents="none">
                     {avgs.map((p) => (
@@ -187,15 +182,25 @@ export function LenderStream({ deals, mode = 'periods', highlight = null, showCc
                         </text>
                       </g>
                     ))}
-                    <defs>
-                      <marker id="ls-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-                        <path d="M0,0 L10,5 L0,10 z" fill="#B05A2B" />
-                      </marker>
-                    </defs>
-                    <path d={`M${xa},${ya - 4} Q${midX},${lift - 20} ${xb},${yb - 26}`} fill="none" stroke="#B05A2B" strokeWidth={2} markerEnd="url(#ls-arrow)" />
-                    <rect x={midX - 74} y={lift - 34} width={148} height={22} rx={11} fill="#B05A2B" />
-                    <text x={midX} y={lift - 19} textAnchor="middle" fontSize={12} fontWeight={700} fill="#fff">
-                      {`${word} (×${ratio.toFixed(2)})`}
+                    {/* zig-zag through the four period averages: up, up, down, up */}
+                    <path d={`M${mids.map((q) => `${q[0]},${q[1]}`).join(' L')}`} fill="none" stroke="#B05A2B" strokeWidth={2.5} strokeLinejoin="round" />
+                    {mids.map((q, i) => (
+                      <circle key={'m' + i} cx={q[0]} cy={q[1]} r={4.5} fill="#B05A2B" stroke={dark ? '#0B1426' : '#fff'} strokeWidth={1.5} />
+                    ))}
+                    {r21 && (
+                      <g>
+                        <circle cx={x(2021)} cy={y(t21)} r={6} fill="none" stroke="#B05A2B" strokeWidth={2} />
+                        <text x={x(2021)} y={Math.min(ih - 6, y(t21) + 22)} textAnchor="middle" fontSize={11} fontWeight={700} fill={ink}>
+                          2021 dip
+                        </text>
+                        <text x={x(2021)} y={Math.min(ih + 8, y(t21) + 35)} textAnchor="middle" fontSize={10} fill={muted}>
+                          {usdAxis(t21)}, likely COVID-19
+                        </text>
+                      </g>
+                    )}
+                    <rect x={pillX - pillW / 2} y={-24} width={pillW} height={22} rx={11} fill="#B05A2B" />
+                    <text x={pillX} y={-9} textAnchor="middle" fontSize={12} fontWeight={700} fill="#fff">
+                      Up overall, but not in a straight line
                     </text>
                   </m.g>
                 )

@@ -114,27 +114,6 @@
 .xm-bands {
   margin: 1rem 0;
 }
-.xm-kappa {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1rem;
-  margin: 1rem 0;
-}
-.xm-kappa > div {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  font-size: 0.85rem;
-  border-top: 2px solid var(--copper);
-  padding-top: 0.6rem;
-}
-.xm-k {
-  font-family: var(--serif);
-  font-size: 2.4rem;
-  font-weight: 650;
-  line-height: 1;
-  font-variant-numeric: tabular-nums lining-nums;
-}
 .xm-model {
   display: flex;
   flex-direction: column;
@@ -196,10 +175,72 @@
     padding: 0.2rem 0;
     border-left: 0;
   }
-  .xm-kappa {
-    grid-template-columns: 1fr;
-  }
   .xm-facts {
     grid-template-columns: 1fr;
   }
+}
+
+/* research-design questions */
+.xm-qs {
+  list-style: none;
+  padding: 0;
+  margin: 1.25rem 0;
+  display: grid;
+  gap: 0.75rem;
+}
+.xm-qs li {
+  display: grid;
+  grid-template-columns: 2.2rem minmax(0, 1fr);
+  gap: 0.9rem;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--copper);
+  border-radius: var(--radius);
+  padding: 0.85rem 1rem;
+}
+.xm-q-n {
+  display: grid;
+  place-items: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+  font-family: var(--serif);
+  font-weight: 650;
+}
+.xm-q-part {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--copper-text);
+}
+.xm-q-text {
+  margin: 0.2rem 0 0.3rem;
+  font-weight: 600;
+}
+.xm-qs p.small {
+  margin: 0;
+}
+.xm-srcs {
+  padding-left: 1.1rem;
+}
+.xm-srcs li {
+  margin-bottom: 0.45rem;
+  word-break: break-word;
+}
+.xm-filter input {
+  width: 100%;
+  max-width: 480px;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--card);
+  font: inherit;
+  font-size: 0.9rem;
+}
+.xm-filter input:focus-visible {
+  outline: 2px solid var(--copper);
+  outline-offset: 1px;
 }

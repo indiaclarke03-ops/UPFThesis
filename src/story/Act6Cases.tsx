@@ -4,6 +4,7 @@ import { MexicoTimeline } from '../charts/a567_MexicoTimeline'
 import { TurkiyeFlow, type TurView } from '../charts/a567_TurkiyeFlow'
 import { Info } from '../components/Info'
 import { ScrollStory } from '../components/ScrollStory'
+import { Term } from '../components/Term'
 import { ActEnd, ChartFrame, Toggle } from '../components/ui'
 import { exploreHref } from '../lib/aggregate'
 import { parentName, type SiteData } from '../lib/data'
@@ -22,40 +23,46 @@ export default function Act6Cases({ data }: { data: SiteData }) {
   const [mexStage, setMexStage] = useState<number | null>(null)
   const phone = useIsPhone()
 
-  /* ---------------------------------------------------------------- Türkiye */
+  /* ---------------------------------------------------------------- Turkey */
   const tur = data.deals.filter((d) => d.iso3 === 'TUR' && d.tier1)
   const turReg = data.regulation.filter((e) => e.iso3 === 'TUR')
   const yDeals = tur.filter((d) => d.parent === YILDIZ)
   const cci = data.deals.find((d) => d.regional && d.tier1 && /Coca-Cola Icecek/i.test(d.company ?? '')) ?? null
-  const turAfterMarketing = d3.sum(tur.filter((d) => (d.year ?? 0) >= 2018), (d) => d.t1 ?? 0)
-  const mktBinding = turReg.find((e) => e.domain === 'Marketing to children' && e.strength === 'Binding')?.year
-  const ssbYear = turReg.find((e) => e.domain === 'Sugary drink tax' && e.strength === 'Binding')?.year
   const turTotal = d3.sum(tur, (d) => d.t1 ?? 0)
   const yTotal = d3.sum(yDeals, (d) => d.t1 ?? 0)
   const ebrdTotal = d3.sum(tur.filter((d) => d.lender === 'EBRD'), (d) => d.t1 ?? 0)
   const stepView = (step: number): TurView => (step === 0 ? 'lenders' : step === 2 ? 'time' : 'firms')
+  const trOthers = ['Uludag', 'Kervan']
+    .map((p) => ({ p, v: d3.sum(tur.filter((d) => d.parent === p), (d) => d.t1 ?? 0), n: tur.filter((d) => d.parent === p).length }))
+    .filter((o) => o.n)
+  const trLine = trOthers.map((o) => `${parentName(o.p)} (${usdM(o.v, 0)}, ${o.n} deals)`).join(' and ')
+  const coke = data.firms.find((f) => f.parent === 'Coca-Cola system')
+  const nestle = data.firms.find((f) => f.parent === 'Nestle')
+  const cokeMx = c.mexico_lawsuits_coca_cola ?? 0
   const TUR_TITLES: Record<TurView, [string, string]> = {
-    lenders: ['Türkiye: who lent to whom', 'Line thickness = core Tier 1 money. Hover a lender or firm to isolate its flows.'],
-    firms: ['Türkiye: where the money went', 'Core Tier 1 money by parent group, 2010–2025, split by lender (2024 US$)'],
-    time: ['Türkiye: the money kept coming as rules arrived', 'Running total of core Tier 1 money; each dot is a deal. Bars below show rules in force.'],
+    lenders: ['Turkey: who lent to whom', 'Line thickness = core Tier 1 money. Hover a lender or firm to isolate its flows.'],
+    firms: ['Turkey: where the money went', 'Core Tier 1 money by parent group, 2010–2025, split by lender (2024 US$)'],
+    time: ['Turkey: the money kept coming as rules arrived', 'Running total of core Tier 1 money; each dot is a deal. Bars below show rules in force.'],
   }
 
   const turSteps = [
     <p key="0">
-      Türkiye is the largest recipient: <strong>{c.turkiye.deals} Tier 1 deals, {usdM(c.turkiye.usd_m)}</strong>
-      <Info id="turkiye" />. The EBRD made {c.turkiye.by_lender.EBRD} of them; the IFC made {c.turkiye.by_lender.IFC}.
+      Turkey is the largest single recipient: <strong>{c.turkiye.deals} Tier 1 deals, {usdM(c.turkiye.usd_m)}</strong>
+      <Info id="turkiye" />, {pct(c.turkiye.usd_m / c.t1_core_usd_m, 0)} of all Tier 1 money. The EBRD made {c.turkiye.by_lender.EBRD} of the deals; the IFC
+      made {c.turkiye.by_lender.IFC}.
     </p>,
     <p key="1">
-      Most went to national champions, not global brands. Yıldız Holding, which owns Ülker, received <strong>{usdM(c.turkiye.yildiz_in_tur)}</strong> in Türkiye
-      alone, across {yDeals.length} deals.
+      Most of it went to home-grown groups, not global brands. <strong>Ülker</strong>, the flagship brand of Yıldız Holding, received{' '}
+      <strong>{usdM(c.turkiye.yildiz_in_tur)}</strong> across {yDeals.length} deals. Next came {trLine}.
     </p>,
     <p key="2">
-      The money kept coming as rules arrived: a binding sugary-drink tax since {ssbYear}, binding marketing limits from {mktBinding}.{' '}
-      <strong>{usdM(turAfterMarketing, 0)}</strong> was committed from {mktBinding} on.
+      The money kept coming under some of the strongest rules any government has passed: a 25% tax on sweetened soft drinks (on colas since 2002, widened in
+      2017) and, from 2018, limits on advertising such foods around children’s programmes. <strong>{c.turkiye_after_2018.deals} deals worth{' '}
+      {usdM(c.turkiye_after_2018.usd_m)}</strong> came from 2018 on.
     </p>,
     <p key="3">
-      These groups also sell far beyond Türkiye, through pladis in the UK and Coca-Cola İçecek’s bottlers in Central Asia and the Middle East
-      {cci ? `, which drew a further ${usdM(cci.t1, 0)} regional loan` : ''}.
+      Since 2023 Ülker has received four <strong>sustainability-linked</strong> deals from the EBRD and the IFC, tied to cutting emissions, water use and waste.
+      None of the lender documents mentions nutrition: the loans target how Ülker operates, not what it sells.
     </p>,
   ]
 
@@ -69,55 +76,58 @@ export default function Act6Cases({ data }: { data: SiteData }) {
   const naturasol = d3.sum(mex.filter((d) => d.parent === 'Naturasol'), (d) => d.t1 ?? 0)
   const sc = mex.filter((d) => d.measure === 'supply-chain')
   const labels2020 = mexLaw.filter((l) => l.filed === 2020).length
-  const scLine = sc.map((d) => `${d.lender} for ${parentName(d.parent).replace(' (Alfa)', '')} in ${d.year}`).join('; ')
 
   const mexSteps = [
     <p key="0">
-      Mexico regulates hard: taxes on sugary drinks and high-calorie food in 2014, limits on children’s TV advertising, and from 2020 black warning octagons on
-      packaged food.
+      Around 75% of Mexican adults and 40% of children and adolescents are overweight or obese, in what has been called the world’s largest soft-drink market.
+      Mexico regulates hard: a sugary-drink tax from 2014 (raised in 2026), an 8% tax on energy-dense “non-essential” foods, and from October 2020 mandatory black
+      warning labels. After the labels, calories sold were 15% below the pre-policy trend while sales volume held steady: firms reformulated.
     </p>,
     <p key="1">
-      Public lenders kept financing manufacturers there: <strong>{usdM(naturasol)}</strong> of core Tier 1 money to Naturasol, plus{' '}
-      <strong>{usdM(d3.sum(sc, (d) => d.amount ?? 0))}</strong> of supply-chain finance (dashed circles).
+      Mexico had <Term id="binding">binding rules</Term> in the test window, yet public lending there rose after them: <strong>{usdM(naturasol)}</strong> of core
+      Tier 1 money to Naturasol, plus <strong>{usdM(d3.sum(sc, (d) => d.amount ?? 0))}</strong> of supply-chain finance (dashed circles).
     </p>,
     <p key="2">
-      Industry went to court. Lighthouse Reports records <strong>{c.mexico_lawsuits} lawsuits</strong>
-      <Info id="mexico_lawsuits" /> against health rules in Mexico; {labels2020} were filed in 2020 alone, the year warning labels arrived.
+      Industry fought back. Lighthouse Reports records <strong>{c.mexico_lawsuits} lawsuits</strong>
+      <Info id="mexico_lawsuits" /> against health rules in Mexico; {labels2020} were filed in 2020 alone, the year the labels arrived. Firms also warned of lost
+      jobs, pushed their own voluntary labels through the trade body ConMexico, and in November 2019 Nestlé’s chief executive wrote to suppliers urging them to
+      lobby against the labels.
     </p>,
     <p key="3">
-      Two litigants also received public money: {litigants.map((p) => `${parentName(p).replace(' (Alfa)', '')} (${litCount(p)} case${litCount(p) === 1 ? '' : 's'})`).join(' and ')}.
-      Supply-chain finance came from {scLine}.
+      Some litigants also received public money: {litigants.map((p) => `${parentName(p).replace(' (Alfa)', '')} (${litCount(p)} case${litCount(p) === 1 ? '' : 's'})`).join(' and ')}{' '}
+      in Mexico itself. Beyond Mexico, the Coca-Cola system ({cokeMx} cases here) received {usdM(coke?.t1 ?? 0, 0)} and Nestlé {usdM(nestle?.t1 ?? 0, 1)} in
+      Tier 1 deals elsewhere.
     </p>,
   ]
 
   return (
     <section className="act" id="act-6" aria-labelledby="act-6-title">
       <div className="act-header">
-        <span className="act-num">Act 6 · Case studies</span>
+        <span className="act-num">Act 6 · Case studies · Thesis Parts IV and VI</span>
         <h2 id="act-6-title">Two countries, up close</h2>
         <p className="lede">
-          Both cases were chosen by a rule set in advance, not because they fit the argument: the largest recipient, and the country where funded firms litigated
-          against regulation already in force.
+          Turkey is the largest single recipient of Tier 1 money. Mexico is a standout case of firms fighting regulation that is already in force. In both, the
+          money kept flowing as the rules arrived.
         </p>
       </div>
 
-      {/* ------------------------------------------------------ Türkiye */}
+      {/* ------------------------------------------------------ Turkey */}
       <div className="a567-case-head">
         <div className="a567-case-no" aria-hidden="true">
           I
         </div>
         <div>
-          <span className="a567-rule-tag">Rule: the largest recipient</span>
-          <h3 style={{ marginBottom: '0.3rem' }}>Türkiye: national champions with public money</h3>
+          <span className="a567-rule-tag">The largest recipient · Thesis Part IV</span>
+          <h3 style={{ marginBottom: '0.3rem' }}>Turkey: national champions with public money</h3>
           <p className="muted" style={{ margin: 0 }}>
-            The EBRD is Türkiye’s biggest source of Tier 1 money, and most of it goes to home-grown snack, biscuit and drinks groups.
+            Turkey has been an EBRD shareholder since the bank was founded. Its government taxes sugary drinks and limits advertising to children, and so part-owns a
+            bank that finances the firms making those products.
           </p>
         </div>
       </div>
       <ScrollStory
         id="act-6-turkiye"
         steps={turSteps}
-        stepLabels={['Lenders', 'Yıldız/Ülker', 'Over time', 'Abroad']}
         onStep={() => setTurView(null)}
         graphic={(step) => {
           const v = turView ?? stepView(step)
@@ -125,24 +135,24 @@ export default function Act6Cases({ data }: { data: SiteData }) {
           <ChartFrame
             title={TUR_TITLES[v][0]}
             sub={TUR_TITLES[v][1]}
-            summary={`Türkiye received ${c.turkiye.deals} Tier 1 deals worth ${usdM(c.turkiye.usd_m)}: EBRD ${c.turkiye.by_lender.EBRD} deals, IFC ${c.turkiye.by_lender.IFC}. Yıldız/Ülker received ${usdM(c.turkiye.yildiz_in_tur)} in Türkiye.`}
+            summary={`Turkey received ${c.turkiye.deals} Tier 1 deals worth ${usdM(c.turkiye.usd_m)}: EBRD ${c.turkiye.by_lender.EBRD} deals, IFC ${c.turkiye.by_lender.IFC}. Ülker (Yıldız Holding) received ${usdM(c.turkiye.yildiz_in_tur)} in Turkey. ${c.turkiye_after_2018.deals} deals worth ${usdM(c.turkiye_after_2018.usd_m)} came from 2018, after the drinks tax was widened and advertising limits began.`}
             table={{
               head: ['Year', 'Lender', 'Company', 'Parent group', 'US$m'],
               rows: [...tur].sort((a, b) => (a.year ?? 0) - (b.year ?? 0)).map((d) => [d.year ?? '', d.lender, d.company ?? '', parentName(d.parent), (d.t1 ?? 0).toFixed(1)]),
             }}
-            explore={{ to: exploreHref({ iso3s: ['TUR'] }), label: 'Explore Türkiye’s deals' }}
-            source="Commitments, US$m at 2024 prices. Regulation: H4-core events. “Sells abroad” labels are company-reported context, not thesis data."
+            explore={{ to: exploreHref({ iso3s: ['TUR'] }), label: 'Explore Turkey’s deals' }}
+            source="Commitments, US$m at 2024 prices. Regulation: the thesis’s national-rule dataset (GFRP, NOURISHING, WHO); one designated source per type of rule."
           >
             <div className="a567-takeaway">
               <span className="a567-takeaway-num">{pct(yTotal / turTotal, 0)}</span>
               <span>
-                <strong>Yıldız/Ülker alone took {usdM(yTotal)}</strong>, {pct(yTotal / turTotal, 0)} of all Tier 1 money in Türkiye. The EBRD supplied{' '}
+                <strong>Ülker alone took {usdM(yTotal)}</strong>, {pct(yTotal / turTotal, 0)} of all Tier 1 money in Turkey. The EBRD supplied{' '}
                 {pct(ebrdTotal / turTotal, 0)} of the country total, in {c.turkiye.by_lender.EBRD} of {c.turkiye.deals} deals.
               </span>
             </div>
             <div className="a567-viewbar">
               <Toggle
-                label="Türkiye chart view"
+                label="Turkey chart view"
                 value={v}
                 onChange={(x) => setTurView(x)}
                 options={[
@@ -166,8 +176,8 @@ export default function Act6Cases({ data }: { data: SiteData }) {
               deals={tur}
               regulation={turReg}
               view={v}
-              highlight={!turView && step === 1 ? YILDIZ : null}
-              showAbroad={!turView && step >= 3}
+              highlight={!turView && (step === 1 || step === 3) ? YILDIZ : null}
+              showAbroad={false}
               regionalCci={cci}
             />
           </ChartFrame>
@@ -181,7 +191,7 @@ export default function Act6Cases({ data }: { data: SiteData }) {
           II
         </div>
         <div>
-          <span className="a567-rule-tag">Rule: funded firms litigated against rules in force</span>
+          <span className="a567-rule-tag">Fighting rules in force · Thesis Part VI</span>
           <h3 style={{ marginBottom: '0.3rem' }}>Mexico: lending alongside litigation</h3>
           <p className="muted" style={{ margin: 0 }}>
             One axis, three records: what the state required, what public lenders financed, and who sued.
@@ -192,7 +202,6 @@ export default function Act6Cases({ data }: { data: SiteData }) {
         id="act-6-mexico"
         side="right"
         steps={mexSteps}
-        stepLabels={['Rules', 'Money', 'Lawsuits', 'Both']}
         onStep={() => setMexStage(null)}
         graphic={(step) => {
           const st = mexStage ?? step
@@ -208,7 +217,7 @@ export default function Act6Cases({ data }: { data: SiteData }) {
                 .map(([y, [n, f]]) => [y, n, f]),
             }}
             explore={{ to: exploreHref({ iso3s: ['MEX'], scope: 'food' }), label: 'Explore Mexico’s deals' }}
-            source="Lawsuits: Lighthouse Reports (public dataset). Regulation: H4-core events. Dashed circles = supply-chain finance, a separate measure."
+            source="Lawsuits: Lighthouse Reports (public dataset). Regulation: the thesis’s national-rule dataset. Dashed circles = supply-chain finance, a separate measure."
           >
             <div className="a567-viewbar">
               <Toggle
@@ -239,8 +248,12 @@ export default function Act6Cases({ data }: { data: SiteData }) {
         <div className="a567-dossier">
           <div className="kicker" style={{ color: '#E9B48F' }}>Case file · Mexico</div>
           <dl>
+            <dt>Context</dt>
+            <dd>About 75% of adults and 40% of children and adolescents overweight or obese; called the world’s largest soft-drink market</dd>
             <dt>Rules in force</dt>
-            <dd>Sugary-drink and HFSS food taxes (2014); children’s TV ad limits (2014); warning octagons (2020); trans-fat limit (2023)</dd>
+            <dd>Sugary-drink tax (2014, raised 2026) and 8% tax on energy-dense “non-essential” foods (2014); children’s TV ad limits (2014); mandatory warning labels (October 2020); trans-fat limit (2023)</dd>
+            <dt>Effect of the labels</dt>
+            <dd>Calories sold 15% below the pre-policy trend, with sales volume unchanged: a sign of reformulation</dd>
             <dt>Public money</dt>
             <dd>
               Naturasol {usdM(naturasol)} core Tier 1 (IDB Invest, IFC); supply-chain finance {sc.map((d) => `${parentName(d.parent)} ${usdM(d.amount, 1)} (${d.lender}, ${d.year})`).join('; ')}
@@ -250,11 +263,16 @@ export default function Act6Cases({ data }: { data: SiteData }) {
               {c.mexico_lawsuits} of {c.lawsuits_total} in the Lighthouse Reports dataset are Mexican; {labels2020} filed in 2020
             </dd>
             <dt>Funded litigants</dt>
-            <dd>{litigants.map((p) => `${parentName(p)}: ${litCount(p)} case${litCount(p) === 1 ? '' : 's'}`).join('; ')}</dd>
+            <dd>
+              In Mexico: {litigants.map((p) => `${parentName(p)}: ${litCount(p)} case${litCount(p) === 1 ? '' : 's'}`).join('; ')}. Funded elsewhere: Coca-Cola system,{' '}
+              {cokeMx} cases; Nestlé, filed 2020
+            </dd>
+            <dt>Industry tactics</dt>
+            <dd>Job-loss claims; voluntary “Guideline Daily Amount” labels via ConMexico; Nestlé’s CEO urged suppliers to lobby against labels (Nov 2019)</dd>
           </dl>
         </div>
       </div>
-      <ActEnd to={exploreHref({ iso3s: ['MEX', 'TUR'], scope: 'food' })} label="Explore this: Türkiye and Mexico deals" />
+      <ActEnd to={exploreHref({ iso3s: ['MEX', 'TUR'], scope: 'food' })} label="Explore this: Turkey and Mexico deals" />
     </section>
   )
 }

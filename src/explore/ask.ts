@@ -34,6 +34,81 @@ const top = <K extends string>(m: Map<K, { usd: number; n: number }>) => [...m.e
 
 export const QUESTIONS: AskQuestion[] = [
   {
+    id: 'visible-share',
+    group: 'Visibility & screening',
+    q: 'What share of the money is visible from lender disclosures?',
+    run: (d) => {
+      const h = d.results.computed.h1.All
+      return {
+        filters: {},
+        answer: `About one dollar in seven. Only ${h.deals_named} of 153 Tier 1 deals name a borrower on the list of the 30 largest food and beverage manufacturers (ATNi Global Index 2024). Those deals carry ${usdM(h.m1, 0)} of ${usdBn(h.m2)}: a disclosure gap of ${h.gap?.toFixed(2)}.`,
+      }
+    },
+  },
+  {
+    id: 'middle-income',
+    group: 'Countries & regulation',
+    q: 'How much went to middle-income countries?',
+    run: (d) => {
+      const g = T1(d, { income: ['Middle'] })
+      return {
+        filters: { income: ['Middle'] },
+        answer: `${usdBn(sum(g))} in ${g.length} core Tier 1 deals: ${pct(sum(g) / sum(T1(d)), 0)} of the money, to countries that were middle-income when the deal was approved.`,
+      }
+    },
+  },
+  {
+    id: 'coi-flagged',
+    group: 'Firms & conflict of interest',
+    q: 'Which groups have a conflict-of-interest flag?',
+    run: (d) => {
+      const c = d.results.computed
+      return {
+        filters: { grades: [2, 3] },
+        answer: `${c.coi_groups_ge2.length} groups graded 2 or 3: ${c.coi_groups_ge2.map((g) => `${parentName(g.parent)} ${usdM(g.usd_m, 0)} (grade ${g.grade})`).join('; ')}. Together ${usdM(c.coi_groups_ge2_usd_m, 0)}, about ${usdM(c.coi_mean_ge2_usd_m, 0)} each, against about ${usdM(c.coi_mean_g0_usd_m, 0)} for each group graded 0.`,
+        highlight: { parents: c.coi_groups_ge2.map((g) => g.parent) },
+      }
+    },
+  },
+  {
+    id: 'turkey-after',
+    group: 'Countries & regulation',
+    q: 'Did lending to Turkey continue after its sugary-drink tax and advertising limits?',
+    run: (d) => {
+      const t = d.results.computed.turkiye_after_2018
+      return {
+        filters: { iso3s: ['TUR'], y0: 2018 },
+        answer: `Yes. ${t.deals} deals worth ${usdM(t.usd_m)} were approved from 2018, after Turkey widened its 25% tax on sweetened drinks (2017) and limited food advertising around children’s programmes (2018).`,
+        highlight: { iso3: 'TUR' },
+      }
+    },
+  },
+  {
+    id: 'top-five-countries',
+    group: 'Countries & regulation',
+    q: 'How concentrated is the money by country?',
+    run: (d) => {
+      const c = d.results.computed
+      const top5 = c.top_countries.slice(0, 5)
+      const s5 = top5.reduce((a, x) => a + x.usd_m, 0)
+      return {
+        filters: { iso3s: top5.map((x) => x.iso3) },
+        answer: `The top five (${top5.map((x) => countryName(x.name)).join(', ')}) took ${usdM(s5, 0)}: ${pct(c.top5_countries_share_of_located, 0)} of the money that can be placed in a single country (${pct(s5 / c.t1_core_usd_m, 0)} of all Tier 1 money, which also includes regional deals).`,
+      }
+    },
+  },
+  {
+    id: 'untraceable',
+    group: 'Visibility & screening',
+    q: 'How much lending can’t be traced at all?',
+    run: (d) => ({
+      filters: {},
+      answer: `Between 25% and 56% of each lender’s commitments went through banks and funds that do not name their end borrowers: ${d.results.computed.intermediated
+        .map((i) => `${i.lender} ${pct(i.share, 0)}`)
+        .join(', ')}. Any UPF maker financed that way is invisible, so it is not in the US$6.43bn.`,
+    }),
+  },
+  {
     id: 'litigated-lender',
     group: 'Firms & conflict of interest',
     q: 'Which lender gave the most to firms that litigated?',
@@ -88,7 +163,7 @@ export const QUESTIONS: AskQuestion[] = [
       const [[iso, v]] = top(sumBy(T1(d), (x) => x.iso3))
       return {
         filters: { iso3s: [iso] },
-        answer: `${countryName(d.countryByIso.get(iso)?.name)}: ${usdM(v.usd)} in ${v.n} Tier 1 deals. A further US$250m regional Coca-Cola İçecek deal is counted as regional, not as Türkiye.`,
+        answer: `${countryName(d.countryByIso.get(iso)?.name)}: ${usdM(v.usd)} in ${v.n} Tier 1 deals. A further US$250m regional Coca-Cola İçecek deal covers Turkey and Central Asia, so it is counted as regional, not as Turkey.`,
         highlight: { iso3: iso },
       }
     },
@@ -96,14 +171,14 @@ export const QUESTIONS: AskQuestion[] = [
   {
     id: 'coi',
     group: 'Firms & conflict of interest',
-    q: 'How much went to groups documented as lobbying or litigating?',
+    q: 'How much went to groups with evidence of lobbying or litigation against health rules?',
     run: (d) => {
       const all = sum(T1(d))
       const g = T1(d, { grades: [2, 3] })
       const noY = g.filter((x) => x.parent !== 'Yildiz Holding (Ulker/pladis)')
       return {
         filters: { grades: [2, 3] },
-        answer: `${usdBn(sum(g))}: ${pct(sum(g) / all)} of Tier 1 money (${pct(sum(noY) / all)} without Yıldız, whose grade rests on its UK arm pladis).`,
+        answer: `${usdBn(sum(g))}: ${pct(sum(g) / all)} of Tier 1 money (${pct(sum(noY) / all)} without Yıldız, whose grade rests on its UK arm pladis). These groups (grades 2–3) get a conflict-of-interest flag: following the WHO, a signal of risk, not proof of misconduct.`,
       }
     },
   },
@@ -115,7 +190,7 @@ export const QUESTIONS: AskQuestion[] = [
       const g = T1(d, { lenders: ['IDB Invest'] })
       return {
         filters: { lenders: ['IDB Invest'] },
-        answer: `${usdM(sum(g))} in ${g.length} Tier 1 deals. None of the borrowers is named on the list of 30 global UPF companies, so IDB Invest’s disclosure gap is undefined.`,
+        answer: `${usdM(sum(g))} in ${g.length} Tier 1 deals. None of the borrowers is named on the list of the 30 largest food and beverage manufacturers, so IDB Invest’s disclosure gap cannot be calculated.`,
         highlight: { lender: 'IDB Invest' },
       }
     },
@@ -129,7 +204,7 @@ export const QUESTIONS: AskQuestion[] = [
       const mid = T1(d, { income: ['Middle'] })
       return {
         filters: { income: ['Low'] },
-        answer: `${usdM(sum(g))} in ${g.length} deals to countries that were low-income at approval, against ${usdBn(sum(mid))} to middle-income countries. The money goes to middle-income markets.`,
+        answer: `${usdM(sum(g))} in ${g.length} deals to countries that were low-income at approval, against ${usdBn(sum(mid))} to middle-income countries. About two-thirds of the money goes to middle-income markets, where UPF consumption is rising fastest.`,
       }
     },
   },
@@ -161,12 +236,12 @@ export const QUESTIONS: AskQuestion[] = [
   {
     id: 'band-a',
     group: 'Visibility & screening',
-    q: 'How much would a strict 50% screen have caught?',
+    q: 'How much would a stricter 50% screen have caught? (site illustration)',
     run: (d) => {
       const a = T1(d, { bands: ['A'] })
       return {
         filters: { bands: ['A'] },
-        answer: `About ${usdBn(sum(a))} in ${a.length} band A deals (NOVA 4 at least 50% of sales). At the IFC’s 20% threshold, a screen would catch all ${usdBn(sum(T1(d)))}.`,
+        answer: `About ${usdBn(sum(a))} in ${a.length} band A deals (NOVA 4 at least 50% of sales). At the IFC’s 20% threshold, which the thesis uses, a screen would catch all ${usdBn(sum(T1(d)))}. The 50% figure is a site illustration, not a thesis result.`,
       }
     },
   },
@@ -224,11 +299,10 @@ export const QUESTIONS: AskQuestion[] = [
     group: 'Over time',
     q: 'Has lending grown since 2010?',
     run: (d) => {
-      const a = sum(T1(d, { y0: 2010, y1: 2013 }))
-      const b = sum(T1(d, { y0: 2022, y1: 2025 }))
+      const p = d.results.computed.by_period
       return {
-        filters: { y0: 2022, y1: 2025 },
-        answer: `Yes: from ${usdBn(a)} in 2010–13 to ${usdBn(b)} in 2022–25, about ${(b / a).toFixed(1)}× as much. Dropping the 2024 Coca-Cola İçecek deal, 2022–25 is still ${usdBn(d.results.computed.period_2022_25_without_cci)}.`,
+        filters: {},
+        answer: `Overall yes, but not in a straight line: ${usdBn(p['2010-13'].usd_m)} in 2010–13, ${usdBn(p['2014-17'].usd_m)} in 2014–17, a dip to ${usdBn(p['2018-21'].usd_m)} in 2018–21 (concentrated in 2021, during COVID), then ${usdBn(p['2022-25'].usd_m)} in 2022–25.`,
       }
     },
   },
@@ -301,13 +375,13 @@ export const QUESTIONS: AskQuestion[] = [
   {
     id: 'grade-zero',
     group: 'Firms & conflict of interest',
-    q: 'How much went to groups with no evidence of obstruction found?',
+    q: 'How much went to groups with no documented opposition found?',
     run: (d) => {
       const g = T1(d, { grades: [0] })
       const n = d.firms.filter((f) => f.grade === 0).length
       return {
         filters: { grades: [0] },
-        answer: `${usdBn(sum(g))} to ${n} groups graded 0. Grade 0 means no evidence was found, not that there was no obstruction: many are regional firms that were not individually researched.`,
+        answer: `${usdBn(sum(g))} to ${n} groups graded 0. Grade 0 means no documented opposition was found, not that there was none: regional and national firms have a thinner public record than multinationals.`,
       }
     },
   },
@@ -332,7 +406,7 @@ export const QUESTIONS: AskQuestion[] = [
       const c = d.results.computed
       return {
         filters: {},
-        answer: `About ${pct(c.named_list_share, 0)} (${usdM(c.h1.All.m1b, 0)}) went to groups on the list of 30 global UPF companies, counting their subsidiaries. The other ${pct(1 - c.named_list_share, 0)} went to regional and national firms that name-based screening would miss.`,
+        answer: `About ${pct(c.named_list_share, 0)} (${usdM(c.h1.All.m1b, 0)}) went to groups on the list of the 30 largest food and beverage manufacturers, once their subsidiaries are traced. Judged only by the borrower names lenders publish, it is about one dollar in seven. The rest went mostly to national and regional firms.`,
       }
     },
   },
@@ -381,5 +455,5 @@ function afterRule(d: SiteData, domain: string, label: string): AskResult {
 export const ask: AskHandler = (q, data) => {
   const s = q.toLowerCase()
   const hit = QUESTIONS.find((x) => x.q.toLowerCase() === s) ?? QUESTIONS.find((x) => s.split(/\W+/).filter((w) => w.length > 4).some((w) => x.q.toLowerCase().includes(w)))
-  return hit ? hit.run(data) : { filters: {}, answer: 'No pre-written answer matches that question yet. Try one of the chips.' }
+  return hit ? hit.run(data) : { filters: {}, answer: 'No pre-written answer matches that question yet. Choose one from the list.' }
 }

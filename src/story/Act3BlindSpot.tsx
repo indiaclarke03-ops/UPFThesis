@@ -2,6 +2,7 @@ import { ExclusionMatrix, XM_COLS, shortInstitution, type XmKey } from '../chart
 import { ScreenSim } from '../charts/a34_ScreenSim'
 import { TobaccoTimeline } from '../charts/a34_TobaccoTimeline'
 import { Info } from '../components/Info'
+import { Term } from '../components/Term'
 import { ScrollStory } from '../components/ScrollStory'
 import { ActEnd, ChartFrame } from '../components/ui'
 import { exploreHref } from '../lib/aggregate'
@@ -9,7 +10,7 @@ import type { SiteData } from '../lib/data'
 import { useIsPhone } from '../lib/hooks'
 import './a34.css'
 
-/** Act 3 · H2: the institutional blind spot. */
+/** Act 3 · Question 2 (thesis Part V): no lender screens ultra-processed food. */
 export default function Act3BlindSpot({ data }: { data: SiteData }) {
   const rows = data.exclusion
   const phone = useIsPhone()
@@ -28,42 +29,72 @@ export default function Act3BlindSpot({ data }: { data: SiteData }) {
 
   const steps = [
     <p key="0">
-      Every public lender publishes an <strong>exclusion list</strong>: activities it will not finance, whatever the return. We read the
+      Every public lender publishes an <Term id="exclusion">exclusion list</Term>: activities it will not finance, whatever the return. The
+      IFC’s list applies to any firm “substantially involved” in an activity, which it sets at <strong>20% of revenue</strong>. We read the
       current list of ten lenders, word by word.
     </p>,
     <p key="1">
-      <strong>Tobacco: {n('excludes_tobacco')} of 10.</strong> Every list names it. A health harm became a line no lender crosses.
+      <strong>Tobacco: {n('excludes_tobacco')} of 10.</strong> Every list names it. A legal consumer product that harms health became a line no
+      lender crosses.
       <Info id="h2_lists" />
     </p>,
     <p key="2">
-      Most also name alcohol ({n('excludes_alcohol')} of 10) and weapons ({n('excludes_weapons')} of 10). Exclusion is a normal,
-      well-used tool.
+      Most also name alcohol ({n('excludes_alcohol')} of 10) and weapons ({n('excludes_weapons')} of 10). Excluding whole products is a
+      normal, well-used tool.
     </p>,
     <p key="3">
-      <strong>Ultra-processed or unhealthy food: {n('excludes_UPF_or_unhealthy_food')} of 10.</strong> The column stays empty for every
-      lender.
+      <strong>
+        <Term id="upf">Ultra-processed</Term> or unhealthy food: {n('excludes_UPF_or_unhealthy_food')} of 10.
+      </strong>{' '}
+      The column stays empty for every lender.
     </p>,
     <p key="4">
-      None names sugary drinks. None refers to the WHO Code on breast-milk substitutes. None applies nutrition criteria.
+      None names sugary drinks or foods high in fat, sugar and salt. None applies <strong>any nutrition criteria</strong> at all.
     </p>,
     <p key="5">
-      Yet a screen already exists. The <strong>ATNi</strong> investor guides set out nutrition criteria for exactly this kind of lending.
-      The gap is a choice, not a technical limit.
+      Nutrition-based screens do exist on paper. ATNi’s <em>Impact Investing for Nutrition</em> principles tell investors to exclude firms
+      whose core products are sugary drinks or highly processed foods. They are voluntary, and no lender list has adopted them.
     </p>,
+  ]
+
+  const reasons = [
+    {
+      icon: '📊',
+      title: 'Impact is counted in people fed',
+      text: 'The IFC’s agribusiness impact framework counts outcomes such as people fed and sales to underserved consumers. It does not ask what the products are.',
+    },
+    {
+      icon: '🏦',
+      title: 'Lenders must stay profitable',
+      text: 'Development banks reinvest their returns and protect their credit ratings. That favours large, established manufacturers, and UPF firms are among them.',
+    },
+    {
+      icon: '🛒',
+      title: 'Safe bets have built-in buyers',
+      text: 'Their de-risking logic favours projects with a “built-in set of users who are willing to pay”. A growing UPF market fits that exactly.',
+    },
+    {
+      icon: '📣',
+      title: 'No one is pushing yet',
+      text: 'Unlike tobacco or fossil fuels, there is no organised pressure on public lenders over UPF, and little research to base it on.',
+    },
   ]
 
   return (
     <section className="act" id="act-3" aria-labelledby="act-3-title">
       <div className="act-header">
-        <span className="act-num">Act 3 · Hypothesis 2</span>
-        <h2 id="act-3-title">The institutional blind spot</h2>
-        <p className="lede">Public lenders already refuse to finance some health harms. Ultra-processed food is not one of them.</p>
+        <span className="act-num">Act 3 · Question 2 · Thesis Part V</span>
+        <h2 id="act-3-title">No screen for ultra-processed food</h2>
+        <p className="lede">
+          Do any lenders screen out ultra-processed food, as they do with other products that harm health? Public lenders already refuse to
+          finance some health harms. Ultra-processed food is not one of them.
+        </p>
       </div>
 
       <ScrollStory
         id="act-3-matrix"
         steps={steps}
-        stepLabels={['The lists', 'Tobacco', 'Alcohol, weapons', 'UPF', 'Drinks, BMS, nutrition', 'A screen exists']}
+        stepLabels={['The lists', 'Tobacco', 'Alcohol, weapons', 'UPF', 'Nutrition criteria', 'A screen on paper']}
         graphic={(step) => {
           const [cols, comp, focus] = plan[Math.min(step, plan.length - 1)]
           return (
@@ -79,7 +110,7 @@ export default function Act3BlindSpot({ data }: { data: SiteData }) {
                   r.version,
                 ]),
               }}
-              source="Lists downloaded 15 Nov 2026 (sheet H3_Exclusion_Lists). Keyword search, then read by hand."
+              source="Each lender’s current list, downloaded 15 Nov 2026 (thesis Appendix B). Keyword search, then read by hand."
             >
               <ExclusionMatrix rows={rows} revealCols={cols} showComparators={comp} focus={focus} />
             </ChartFrame>
@@ -87,16 +118,28 @@ export default function Act3BlindSpot({ data }: { data: SiteData }) {
         }}
       />
 
+      <div className="a34-takeaway" role="note">
+        <span className="a34-takeaway-k">In plain terms</span>
+        <p>
+          Public lenders already have a tool for refusing to fund harmful products. Ten of ten use it for tobacco. None uses it, or any
+          nutrition test, for ultra-processed food.
+        </p>
+      </div>
+
       <div className="a34-block">
         <div className="a34-block-head">
           <div className="kicker">A precedent</div>
-          <h3 className="a34-subhead">Tobacco took a policy. UPF has none.</h3>
+          <h3 className="a34-subhead">How tobacco came off the table</h3>
           <p>
-            The World Bank Group moved on tobacco in steps: a lending policy, an economic case, an exclusion list. Each step is a model for
-            what a UPF screen could look like.
+            Tobacco shows how a lender can stop financing a <em>legal</em> consumer good. The thesis does not claim ultra-processed food is as
+            harmful as tobacco, or that lenders should simply add it to their lists. It uses tobacco to show how that decision was made.
           </p>
         </div>
         <TobaccoTimeline />
+        <p className="small muted a34-note">
+          The World Bank funded tobacco production until the early 1990s, decades after smoking was shown to cause disease. Its 1991 policy
+          rested on economics as well as medicine: the health and social costs of tobacco far exceeded what producers gained.
+        </p>
       </div>
 
       <div className="a34-block">
@@ -104,14 +147,37 @@ export default function Act3BlindSpot({ data }: { data: SiteData }) {
           <div className="kicker">Try it</div>
           <h3 className="a34-subhead">What would a tobacco-style screen have caught?</h3>
           <p>
-            Apply the screen the lenders already use for tobacco to ultra-processed food manufacturers. Choose the threshold, the year it
-            starts and the lenders.
+            Apply the IFC’s own 20% test to ultra-processed food: exclude any manufacturer that gets at least 20% of its sales from
+            ultra-processed products. Every <Term id="tier1">Tier 1</Term> firm passes that line by definition, so a screen from 2010 would
+            have caught all of it. Move the start year or pick lenders to see what a later screen would have stopped.
           </p>
         </div>
         <ScreenSim deals={data.deals} />
       </div>
 
-      <ActEnd to={exploreHref({ bands: ['A'] })} label="Explore this: band A deals" />
+      <div className="a34-block">
+        <div className="a34-block-head">
+          <div className="kicker">Why the money keeps flowing</div>
+          <h3 className="a34-subhead">Four reasons lenders do not screen</h3>
+          <p>Development finance is meant to fund projects that would not otherwise get money, and to grow economies. Within that purpose, four features of how lenders work keep ultra-processed food off their lists.</p>
+        </div>
+        <ol className="a34-reasons">
+          {reasons.map((r, i) => (
+            <li key={r.title} className="a34-reason">
+              <span className="a34-reason-icon" aria-hidden="true">
+                {r.icon}
+              </span>
+              <span className="a34-reason-n" aria-hidden="true">
+                {i + 1}
+              </span>
+              <h4>{r.title}</h4>
+              <p>{r.text}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      <ActEnd to={exploreHref({})} label="Explore this: every Tier 1 deal a 20% screen would have caught" />
     </section>
   )
 }

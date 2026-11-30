@@ -91,7 +91,7 @@ export function GradeLadder({
   return (
     <div ref={ref} style={{ position: 'relative', width: '100%' }}>
       {width > 0 && (
-        <svg width={width} height={height} role="img" aria-label="Funded parent groups placed on a 0 to 3 obstruction grade ladder, sized by Tier 1 money">
+        <svg width={width} height={height} role="img" aria-label="Funded parent groups placed on a 0 to 3 ladder of evidence of opposing health regulation, sized by Tier 1 money">
           {/* rungs */}
           {[3, 2, 1, 0].map((g) => (
             <g key={g}>

@@ -56,7 +56,7 @@ export default function Scenarios() {
             <FollowTheMoney deals={t1} firmByParent={data.firmByParent} />
           </div>
           <p className="small muted" style={{ marginTop: '0.6rem' }}>
-            Core Tier 1 commitments, US$ at 2024 prices. Grade 0 means no evidence found, not no obstruction.{' '}
+            Core Tier 1 commitments, US$ at 2024 prices. Grade 0 means no documented opposition found, not proof of none.{' '}
             <Link to={exploreHref({})}>Filter it in the explorer →</Link>
           </p>
         </div>
@@ -331,7 +331,7 @@ function PossibleFutures({ deals }: { deals: Deal[] }) {
           </label>
           <label className="xs-ctrl">
             <span>
-              Trend growth <strong className="num">{growth.toFixed(1)}%</strong> a year <em className="muted">(2010–13 → 2022–25 average: {(histGrowth * 100).toFixed(1)}%)</em>
+              Trend growth <strong className="num">{growth.toFixed(1)}%</strong> a year <em className="muted">(2010–13 → 2022–25 average: {(histGrowth * 100).toFixed(1)}%; the thesis notes the real path was not a straight line)</em>
             </span>
             <input type="range" min={-10} max={15} step={0.1} value={growth} onChange={(e) => setGrowth(Number(e.target.value))} />
           </label>

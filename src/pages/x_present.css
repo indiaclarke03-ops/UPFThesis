@@ -328,3 +328,74 @@
     align-items: flex-start;
   }
 }
+.xp-thesis-title {
+  font-size: clamp(2rem, 4.6vw, 4.4rem) !important;
+  max-width: 1200px;
+}
+.xp-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.xp-navbtn {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  border: 1px solid #2d3b5c;
+  background: transparent;
+  color: #e9e4da;
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.xp-navbtn:hover:not(:disabled) {
+  background: #b05a2b;
+  border-color: #b05a2b;
+}
+.xp-navbtn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.xp-navbtn:focus-visible {
+  outline: 2px solid #e9a274;
+  outline-offset: 2px;
+}
+@media (max-width: 600px) {
+  .xp-stage {
+    padding: 20px 16px 12px;
+  }
+  .xp h1 {
+    font-size: 2.1rem;
+  }
+  .xp-thesis-title {
+    font-size: 1.8rem !important;
+  }
+  .xp h2 {
+    font-size: 1.35rem;
+    margin-bottom: 1rem;
+  }
+  .xp-mega {
+    font-size: 2.6rem !important;
+  }
+  .xp-lede,
+  .xp-quote {
+    font-size: 1.05rem !important;
+  }
+  .xp-kicker {
+    font-size: 0.7rem;
+    margin-bottom: 0.7rem;
+  }
+  .xp-stat {
+    font-size: 2rem !important;
+  }
+  .xp-foot {
+    padding: 0.5rem 16px;
+  }
+  .xp-foot-title {
+    display: none;
+  }
+  .xp-navbtn {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+}

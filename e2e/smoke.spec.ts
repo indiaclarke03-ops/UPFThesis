@@ -32,3 +32,11 @@ test('no percentage effect for the DiD', async ({ page }) => {
   const text = await page.evaluate(() => document.body.innerText)
   expect(text).not.toMatch(/proves/i)
 })
+
+test('story reflects the final thesis', async ({ page }) => {
+  await page.goto('#/')
+  await page.waitForLoadState('networkidle')
+  const text = await page.evaluate(() => document.body.innerText)
+  expect(text).toContain('Public Money, Corporate Power, and the Ultra-Processed Food Transition')
+  expect(text).not.toMatch(/\bHypothesis \d|κ /)
+})

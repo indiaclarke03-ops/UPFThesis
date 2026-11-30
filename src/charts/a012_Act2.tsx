@@ -132,10 +132,10 @@ export function GapGrid({ data, step, parents, onParents }: { data: SiteData; st
       )}
       <div style={{ display: 'flex', gap: '1rem', alignItems: 'center', flexWrap: 'wrap', marginTop: 6 }} className="small">
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-          <span style={{ width: 11, height: 11, background: '#14213D', borderRadius: 2 }} /> Visible: borrower named like a global top-30 UPF company
+          <span style={{ width: 11, height: 11, background: '#14213D', borderRadius: 2 }} /> Visible: published borrower name is on the list of the 30 largest food and beverage manufacturers
         </span>
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, opacity: developed ? 1 : 0.75 }}>
-          <span style={{ width: 11, height: 11, background: '#C8692F', borderRadius: 2 }} /> Hidden: UPF firm not visible by name
+          <span style={{ width: 11, height: 11, background: '#C8692F', borderRadius: 2 }} /> Hidden: UPF manufacturer you would not recognise by name
         </span>
         {showMoney && (
           <Toggle
@@ -337,19 +337,19 @@ function shortName(p: string) {
   return map[p] ?? parentName(p)
 }
 
-/** "Global top-30" share bar: about 22% vs 78%. */
+/** Top-30 list share bar, counting parent companies: about 22% vs 78%. */
 export function NamedShareBar({ data }: { data: SiteData }) {
   const s = data.results.computed.named_list_share
   return (
     <div>
-      <div className="a012-income-bar" style={{ height: 46 }} role="img" aria-label={`${pct(s, 0)} to groups on the global top-30 list; ${pct(1 - s, 0)} to other groups.`}>
+      <div className="a012-income-bar" style={{ height: 46 }} role="img" aria-label={`${pct(s, 0)} to groups on the top-30 list, counting parent companies; ${pct(1 - s, 0)} to other groups.`}>
         <m.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ duration: 0.6 }} style={{ background: '#14213D', width: `${s * 100}%` }}>
           {pct(s, 0)}
         </m.div>
         <div style={{ flex: 1, background: '#D98A55' }}>{pct(1 - s, 0)}</div>
       </div>
       <div className="small" style={{ display: 'flex', justifyContent: 'space-between', gap: '1rem' }}>
-        <span>Groups on the global top-30 UPF list</span>
+        <span>Groups on the top-30 list (counting parents)</span>
         <span style={{ textAlign: 'right' }}>Regional and national champions</span>
       </div>
     </div>
@@ -526,7 +526,7 @@ export function TopCountries({ data }: { data: SiteData }) {
         ))}
       </ol>
       <p className="small" style={{ marginTop: '0.6rem' }}>
-        <b>Plus</b> a US$250m regional Coca-Cola İçecek deal booked to “Central Asia and Türkiye”, counted as regional, not in Türkiye’s total
+        <b>Plus</b> a US$250m regional Coca-Cola İçecek deal booked to “Central Asia and Türkiye”, counted as regional, not in Turkey’s total
         <Info id="top_countries" />.
       </p>
     </div>
@@ -553,6 +553,61 @@ export function IncomeBar({ data }: { data: SiteData }) {
           </span>
         ))}
       </div>
+    </div>
+  )
+}
+
+/* ====================================================== top ten parent groups */
+/** Where each of the ten largest groups is based (descriptive, from company websites). */
+const HOME: Record<string, { home: string; kind: 'global' | 'regional' }> = {
+  'Coca-Cola system': { home: 'Global brand; bottlers in many countries', kind: 'global' },
+  'Yildiz Holding (Ulker/pladis)': { home: 'Turkey', kind: 'regional' },
+  'PRAN-RFL Group': { home: 'Bangladesh', kind: 'regional' },
+  'Atlantic Grupa': { home: 'Croatia', kind: 'regional' },
+  Maspex: { home: 'Poland', kind: 'regional' },
+  'Danube Foods': { home: 'Serbia', kind: 'regional' },
+  'CMI (Corporacion Multi Inversiones)': { home: 'Central America', kind: 'regional' },
+  Almarai: { home: 'Saudi Arabia', kind: 'regional' },
+  'Muller Group': { home: 'Germany', kind: 'regional' },
+  FrieslandCampina: { home: 'Netherlands', kind: 'regional' },
+}
+const SPOTLIGHT = new Set(['PRAN-RFL Group', 'Maspex', 'CMI (Corporacion Multi Inversiones)'])
+
+export function TopTenParents({ data }: { data: SiteData }) {
+  const c = data.results.computed
+  const max = c.top_parents[0].usd_m
+  return (
+    <div>
+      <ol className="a012-top10" aria-label="The ten parent groups receiving the most Tier 1 money, and where they are based">
+        {c.top_parents.map((t, i) => {
+          const h = HOME[t.parent]
+          const spot = SPOTLIGHT.has(t.parent)
+          return (
+            <li key={t.parent} className={spot ? 'spot' : ''}>
+              <span className="a012-top10-n num">{i + 1}</span>
+              <span className="a012-top10-name">
+                <Link to={`/firm/${data.firms.find((f) => f.parent === t.parent)?.slug ?? ''}`}>{parentName(t.parent)}</Link>
+                {h && <span className={`a012-top10-tag ${h.kind}`}>{h.home}</span>}
+              </span>
+              <span className="a012-top10-v num">
+                {usdM(t.usd_m, 0)} <span className="muted">· {pct(t.share)}</span>
+              </span>
+              <m.span
+                className="a012-top10-bar"
+                initial={{ scaleX: 0 }}
+                whileInView={{ scaleX: 1 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.7, delay: i * 0.05, ease: motion.ease }}
+                style={{ width: `${(t.usd_m / max) * 100}%`, background: h?.kind === 'global' ? '#14213D' : spot ? '#B05A2B' : '#D98A55' }}
+              />
+            </li>
+          )
+        })}
+      </ol>
+      <p className="small muted" style={{ marginTop: '0.6rem' }}>
+        Highlighted: the national and regional champions the thesis names. Leading producers at home, they are often absent from the global lists
+        used to track the industry.
+      </p>
     </div>
   )
 }

@@ -129,7 +129,7 @@ export function MexicoTimeline({
           ))}
 
           {/* ------------- regulation lane */}
-          {laneLabel(lane.reg.y, 'REGULATION', 'in force (H4 core)', '#0F6E6E', true)}
+          {laneLabel(lane.reg.y, 'REGULATION', 'in force', '#0F6E6E', true)}
           {regDomains.map((dm, i) => {
             const h = (lane.reg.h - 38) / regDomains.length
             const y = lane.reg.y + 36 + i * h
@@ -257,7 +257,8 @@ export function MexicoTimeline({
                 />
               )
             })}
-            {[...byYear].filter(([yr, n]) => yr && n >= 10).map(([yr, n]) => {
+            {/* on phones the peak call-out carries the count; stack-top numbers would collide with money labels */}
+            {[...byYear].filter(([yr, n]) => yr && n >= 10 && !phone).map(([yr, n]) => {
               const top = d3.min(dots.out.filter((d) => d.l.filed === yr), (d) => d.y) ?? lane.law.y
               return (
                 <text key={yr} x={x(yr)} y={top - 8} textAnchor="middle" fontSize={phone ? 10 : 12} fontWeight={700} fill="#5C1A1B">

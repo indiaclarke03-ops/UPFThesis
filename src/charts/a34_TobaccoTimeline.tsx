@@ -1,14 +1,14 @@
-/** Act 3 · "Tobacco took a policy. UPF has none." */
+/** Act 3 · How tobacco came off the table (thesis Part V, ‘The Tobacco Example’). */
 import { motion as m } from 'framer-motion'
 import { useInView, useReducedMotion } from '../lib/hooks'
 
 const EVENTS = [
-  { year: '1991', text: 'World Bank adopts a tobacco policy: no lending for tobacco production or processing.' },
-  { year: '1999', text: <><em>Curbing the Epidemic</em>: the World Bank makes the economic case for tobacco control.</> },
-  { year: '2007', text: 'IFC Exclusion List names tobacco among the activities IFC will not finance.' },
-  { year: '2009', text: 'IFC halts palm-oil lending after the Wilmar complaint: a moratorium on a whole sector.' },
-  { year: '2010', text: 'Norway’s sovereign fund (GPFG) excludes tobacco producers.' },
-  { year: 'Today', text: 'No public lender screens ultra-processed food.', empty: true },
+  { year: '1991', text: <>World Bank tobacco policy: no more lending for tobacco production, processing, imports or marketing.<span className="muted">Policy on Tobacco, R91-225</span></> },
+  { year: '1999', text: <><em>Curbing the Epidemic</em>: tobacco control would cause no net job losses; the industry had overstated the harm.<span className="muted">World Bank</span></> },
+  { year: '2007', text: <>The IFC Exclusion List names tobacco for any firm “substantially involved”: 20% of revenue.<span className="muted">IFC</span></> },
+  { year: '2012', text: <>Other investors did not follow, and governments kept tobacco taxes low.<span className="muted">Lal 2012</span></> },
+  { year: '2025', text: <>ATNi principles urge investors to exclude sugary drinks and highly processed foods. Voluntary.<span className="muted">Jimoh et al. 2025</span></> },
+  { year: 'Today', text: '10 of 10 lender lists exclude tobacco. None screens ultra-processed food.', empty: true },
 ]
 
 export function TobaccoTimeline() {

@@ -13,13 +13,13 @@ import '../explore/explore.css'
 import './profile_pages.css'
 
 const H4_TEXT: Record<string, string> = {
-  '0 none': 'Comparison group in the H3 test: no UPF rule at any point 2010–2025.',
-  '2 binding': 'Treated group in the H3 test: first binding UPF rule in force 2013–2019.',
-  '1 voluntary only': 'Voluntary rules only (first in 2013–2019); a robustness group, not the main test.',
-  'dropped: bound by 2012': 'Not in the main H3 test: a binding rule was already in force by 2012.',
-  'dropped: bound 2020 or later': 'Not in the main H3 test: late adopter (binding from 2020); used in a robustness check only.',
-  'dropped: voluntary outside window': 'Not in the main H3 test: voluntary rules only, outside the 2013–2019 window.',
-  'not in sample': 'No food-manufacturing deal 2010–2025, so not in the H3 sample.',
+  '0 none': 'Comparison group in the regulation test (Part VI): no binding or voluntary UPF measure at any point 2010–2025.',
+  '2 binding': 'Treatment group in the regulation test (Part VI): first binding UPF rule came into force in 2013–2019.',
+  '1 voluntary only': 'Voluntary rules only (first in 2013–2019), so not in the main regulation test.',
+  'dropped: bound by 2012': 'Not in the regulation test (Part VI): a binding rule was already in force by 2012.',
+  'dropped: bound 2020 or later': 'Not in the regulation test (Part VI): first binding rule came in 2020 or later.',
+  'dropped: voluntary outside window': 'Not in the regulation test (Part VI): voluntary rules only, outside the 2013–2019 window.',
+  'not in sample': 'No food-manufacturing deal 2010–2025, so not in the regulation test.',
 }
 
 export default function Country() {
@@ -172,7 +172,7 @@ export default function Country() {
       <div className="pf-grid even">
         <div className="panel">
           <h2>Regulation timeline</h2>
-          <div className="panel-sub">H3-core UPF measures in force (one designated source per domain). Binding in deep teal, voluntary in pale teal.</div>
+          <div className="panel-sub">UPF rules in force, as used in the regulation test (one designated source per type of rule). Binding in deep teal, voluntary in pale teal.</div>
           <RegTimeline events={reg} deals={t1Deals.filter((d) => d.year != null).map((d) => ({ year: d.year!, v: d.t1 ?? d.sc_t1 ?? 0 }))} />
         </div>
         <div className="panel">
@@ -213,7 +213,7 @@ function RegTimeline({ events, deals }: { events: RegEvent[]; deals: { year: num
   if (!events.length)
     return (
       <div ref={ref}>
-        <p className="small muted">No H3-core UPF regulation recorded for this country, 2010–2025.</p>
+        <p className="small muted">No UPF regulation recorded for this country in the regulation-test data, 2010–2025.</p>
       </div>
     )
   const rMax = Math.sqrt(Math.max(1, ...deals.map((d) => d.v)))

@@ -102,7 +102,7 @@ export function TurkiyeFlow({
   const sentence = (l: Lender, f: FirmRow) => {
     const e = f.byLender.find((b) => b.l === l)
     return e
-      ? `${l} lent ${usdM(e.usd)} to ${trName(f.key)} across ${e.n} deal${e.n === 1 ? '' : 's'}: ${pct(e.usd / total, 0)} of Türkiye’s Tier 1 money.`
+      ? `${l} lent ${usdM(e.usd)} to ${trName(f.key)} across ${e.n} deal${e.n === 1 ? '' : 's'}: ${pct(e.usd / total, 0)} of Turkey’s Tier 1 money.`
       : ''
   }
 
@@ -231,7 +231,7 @@ export function TurkiyeFlow({
           LENDER
         </text>
         <text x={fx} y={14} fontSize={10.5} fontWeight={700} letterSpacing="0.08em" fill={MUTED}>
-          {phone ? 'PARENT GROUP' : 'PARENT GROUP IN TÜRKIYE, RANKED'}
+          {phone ? 'PARENT GROUP' : 'PARENT GROUP IN TURKEY, RANKED'}
         </text>
         {links.map(({ f, b, sy, ty }, i) => {
           const x0 = lw + 4
@@ -551,10 +551,10 @@ export function TurkiyeFlow({
           role="group"
           aria-label={
             view === 'firms'
-              ? 'Türkiye: Tier 1 money by parent group, split by lender'
+              ? 'Turkey: Tier 1 money by parent group, split by lender'
               : view === 'lenders'
-                ? 'Türkiye: flows from lenders to parent groups'
-                : 'Türkiye: running total of Tier 1 money over the regulation timeline'
+                ? 'Turkey: flows from lenders to parent groups'
+                : 'Turkey: running total of Tier 1 money over the regulation timeline'
           }
           style={{ overflow: 'visible' }}
         >

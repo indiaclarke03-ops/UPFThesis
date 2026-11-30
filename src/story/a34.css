@@ -827,3 +827,158 @@
     font-size: 0.68rem;
   }
 }
+
+/* ---------- Final-thesis additions: takeaways, reasons, test explainer ---------- */
+.a34-takeaway {
+  max-width: 760px;
+  margin: 10vh auto 0;
+  padding: 1.1rem 1.25rem 1.1rem 1.4rem;
+  border-left: 4px solid var(--copper);
+  background: var(--card);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  box-shadow: var(--shadow);
+}
+.a34-takeaway p {
+  margin: 0.25rem 0 0;
+  font-size: 1.05rem;
+  line-height: 1.5;
+}
+.a34-takeaway-k {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--copper-text);
+}
+@media (max-width: 760px) {
+  .a34-takeaway {
+    margin-left: var(--gutter);
+    margin-right: var(--gutter);
+  }
+}
+.a34-note {
+  max-width: 760px;
+  margin-top: 1rem;
+}
+.a34-reasons {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+}
+.a34-reason {
+  position: relative;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  padding: 1.1rem 1.1rem 1rem;
+  box-shadow: var(--shadow);
+}
+.a34-reason-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+  background: var(--paper-deep);
+  font-size: 1.3rem;
+  margin-bottom: 0.6rem;
+}
+.a34-reason-n {
+  position: absolute;
+  top: 0.8rem;
+  right: 1rem;
+  font-family: var(--serif);
+  font-size: 1.6rem;
+  font-weight: 650;
+  color: var(--copper-text);
+}
+.a34-reason h4 {
+  margin: 0 0 0.35rem;
+  font-size: 1rem;
+  line-height: 1.3;
+}
+.a34-reason p {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--ink);
+}
+@media (max-width: 960px) {
+  .a34-reasons {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 560px) {
+  .a34-reasons {
+    grid-template-columns: 1fr;
+  }
+}
+.sim-rule p {
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+.a34-design {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 0 0 1rem;
+}
+.a34-design > div {
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  padding: 0.9rem 1rem;
+}
+.a34-design h4 {
+  margin: 0 0 0.3rem;
+  font-size: 0.95rem;
+}
+.a34-design p {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+.a34-design .k {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--copper-text);
+  margin-bottom: 0.25rem;
+}
+@media (max-width: 760px) {
+  .a34-design {
+    grid-template-columns: 1fr;
+  }
+}
+.a34-why {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+.a34-why li {
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-top: 3px solid var(--reg-bind);
+  border-radius: 8px;
+  padding: 0.9rem 1rem;
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+.a34-why b {
+  display: block;
+  font-size: 0.95rem;
+  margin-bottom: 0.25rem;
+}
+@media (max-width: 760px) {
+  .a34-why {
+    grid-template-columns: 1fr;
+  }
+}

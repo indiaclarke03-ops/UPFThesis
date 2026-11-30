@@ -112,7 +112,7 @@ export default function Firm() {
       <div className="pf-grid">
         <div className="panel">
           <h2>Where it sits on the grade ladder</h2>
-          <div className="panel-sub">Documented opposition to health regulation, graded 0–3. The highest grade with evidence counts.</div>
+          <div className="panel-sub">Documented opposition to health regulation, graded 0–3 (Part VII). The grade records the strongest form of opposition found, not how many strategies a group uses.</div>
           <div className="pf-ladder" role="list">
             {[0, 1, 2, 3].map((g) => (
               <div key={g} role="listitem" className={`pf-rung ${g === f.grade ? 'on' : ''}`} aria-current={g === f.grade ? 'true' : undefined}>
@@ -122,18 +122,18 @@ export default function Firm() {
               </div>
             ))}
           </div>
-          {f.grade === 0 && <p className="pf-note">Grade 0 means no evidence was found, not that the group did not oppose regulation. Many regional firms were not researched in depth.</p>}
+          {f.grade === 0 && <p className="pf-note">Grade 0 means no documented opposition was found, not that the group did not oppose regulation. Regional and national firms have a thinner public record than multinationals.</p>}
           {f.parent === YILDIZ && (
             <p className="pf-note">
-              Yıldız’s grade rests on its UK arm, pladis, while its deals are mostly in Türkiye. That is why the thesis reports the share of Tier 1 money to
-              groups graded 2 or 3 both ways: 42.8%, or 32.2% without Yıldız.
+              Yıldız’s grade rests on its UK arm, pladis, while its deals are mostly in Turkey. So the share of Tier 1 money to groups graded 2 or 3 is shown
+              both ways: 42.8%, or 32.2% without Yıldız.
               <Info id="coi_share" />
             </p>
           )}
           {f.coi && f.parent !== YILDIZ && (
             <p className="pf-note">
-              A public lender financing a group graded 2 or 3 is the conflict of interest the thesis flags (WHO EB142/23, by analogy). Across all groups, 42.8%
-              of Tier 1 money went to such groups (32.2% without Yıldız).
+              Groups graded 2 or 3 get a conflict-of-interest flag, following the WHO’s approach (EB142/23): a flag signals risk, not proof of improper
+              conduct. Across all groups, 42.8% of Tier 1 money went to flagged groups (32.2% without Yıldız).
               <Info id="coi_share" />
             </p>
           )}

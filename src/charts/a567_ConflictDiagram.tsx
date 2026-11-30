@@ -87,7 +87,7 @@ export function ConflictDiagram() {
         </m.g>
       </svg>
       <p className="small muted" style={{ textAlign: 'center', marginTop: '0.5rem' }}>
-        WHO’s framework for managing conflicts of interest in nutrition policy (EB142/23, 2018) is written for governments engaging with
+        WHO’s framework for managing conflicts of interest in nutrition policy (EB142/23, 2017; Resolution WHA65.6) is written for governments engaging with
         industry; the thesis applies it <em>by analogy</em> to governments’ development banks.
       </p>
     </div>

@@ -26,7 +26,7 @@ function jitter(i: number) {
   return (s - Math.floor(s)) * 2 - 1
 }
 
-export function DidExplainer({ did, step, estimate }: { did: DidData; step: number; estimate: number }) {
+export function DidExplainer({ did, step, estimate, ci }: { did: DidData; step: number; estimate: number; ci?: [number, number] }) {
   const [ref, { width }] = useSize<HTMLDivElement>()
   const reduce = useReducedMotion()
   const { tip, show, move, hide } = useTooltip()
@@ -55,7 +55,8 @@ export function DidExplainer({ did, step, estimate }: { did: DidData; step: numb
   const xPre = left + (W - left - right) * 0.18
   const xPost = left + (W - left - right) * 0.82
   const zoom = step >= 3
-  const y = d3.scaleLinear().domain(zoom ? [0, 3.6] : [0, 9.6]).range([top + plotH, top + 10])
+  const ZMAX = 5
+  const y = d3.scaleLinear().domain(zoom ? [0, ZMAX] : [0, 9.6]).range([top + plotH, top + 10])
 
   // grid positions for step 1
   const gridPos = (i: number) => {
@@ -139,7 +140,7 @@ export function DidExplainer({ did, step, estimate }: { did: DidData; step: numb
               </text>
               <text x={left} y={tlY + tlH + 52} fontSize={12} fill={MUTED}>
                 <tspan x={left}>The years when rules arrive are left out, so “before” and</tspan>
-                <tspan x={left} dy="1.3em">“after” are clean comparisons (Bertrand et al. 2004).</tspan>
+                <tspan x={left} dy="1.3em">“after” are clean comparisons.</tspan>
               </text>
             </m.g>
           )}
@@ -159,8 +160,8 @@ export function DidExplainer({ did, step, estimate }: { did: DidData; step: numb
                   {nN} no rule
                 </text>
                 <text x={left + (W - left - right) * 0.48} y={top + 52} fontSize={11} fill={MUTED} transform={`translate(0,${(W < 520 ? 18 : 24) * 5 + 30})`}>
-                  <tspan x={left + (W - left - right) * 0.48}>No UPF measure at any</tspan>
-                  <tspan x={left + (W - left - right) * 0.48} dy="1.25em">point, 2010–2025</tspan>
+                  <tspan x={left + (W - left - right) * 0.48}>No binding or voluntary</tspan>
+                  <tspan x={left + (W - left - right) * 0.48} dy="1.25em">measure, 2010–2025</tspan>
                 </text>
                 <text x={left} y={H - 10} fontSize={11} fill={MUTED}>
                   Left out: 28 bound before 2013, 12 adopters from 2020, 3 voluntary only.
@@ -205,12 +206,12 @@ export function DidExplainer({ did, step, estimate }: { did: DidData; step: numb
             const fade = zoom ? 0.08 : 0.32
             const postY = Math.min(y(c.post), top + plotH + 4)
             const preY = y(c.pre)
-            const showDot = visible && !(zoom && c.post > 3.6)
+            const showDot = visible && !(zoom && c.post > ZMAX)
             return (
               <g key={c.iso3}>
                 <m.line
                   initial={false}
-                  animate={{ x1: xPre + off, y1: preY, x2: xPost + off, y2: postY, opacity: inSlope && !(zoom && (c.post > 3.6 || c.pre > 3.6)) ? fade : 0 }}
+                  animate={{ x1: xPre + off, y1: preY, x2: xPost + off, y2: postY, opacity: inSlope && !(zoom && (c.post > ZMAX || c.pre > ZMAX)) ? fade : 0 }}
                   transition={t()}
                   stroke={col}
                   strokeWidth={1}
@@ -241,7 +242,7 @@ export function DidExplainer({ did, step, estimate }: { did: DidData; step: numb
                   onPointerLeave={hide}
                 />
                 {inSlope && (
-                  <m.circle initial={false} animate={{ cx: xPre + off, cy: preY, opacity: zoom && c.pre > 3.6 ? 0 : zoom ? 0.12 : 0.45 }} transition={t()} r={3} fill={col} pointerEvents="none" />
+                  <m.circle initial={false} animate={{ cx: xPre + off, cy: preY, opacity: zoom && c.pre > ZMAX ? 0 : zoom ? 0.12 : 0.45 }} transition={t()} r={3} fill={col} pointerEvents="none" />
                 )}
               </g>
             )
@@ -270,6 +271,29 @@ export function DidExplainer({ did, step, estimate }: { did: DidData; step: numb
           <AnimatePresence>
             {zoom && (
               <m.g key="ghost" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={t(0.4)}>
+                {/* the reported 95% CI of the estimate, placed on the binding group's end point (display only) */}
+                {ci && (
+                  <m.g initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: reduce ? 0 : 0.6, delay: reduce ? 0 : 2 }}>
+                    <rect
+                      x={xPost - 9}
+                      width={18}
+                      y={y(Math.min(ZMAX, ghost + ci[1]))}
+                      height={y(Math.max(0, ghost + ci[0])) - y(Math.min(ZMAX, ghost + ci[1]))}
+                      rx={9}
+                      fill="#B05A2B"
+                      opacity={0.18}
+                    />
+                    <text x={xPost} y={y(Math.min(ZMAX, ghost + ci[1])) - 8} textAnchor="middle" fontSize={W < 520 ? 10.5 : 11.5} fontWeight={650} fill="#9A4A1F">
+                      95% CI
+                    </text>
+                    {W >= 520 && (
+                      <text x={xPost + 16} y={y(Math.min(ZMAX, ghost + ci[1])) + 6} fontSize={11} fill="#9A4A1F">
+                        <tspan x={xPost + 16}>range the data allow: it includes</tspan>
+                        <tspan x={xPost + 16} dy="1.25em">the “no difference” point</tspan>
+                      </text>
+                    )}
+                  </m.g>
+                )}
                 {/* region where a reduction would put binding countries */}
                 <path d={`M${xPre},${y(bPre)} L${xPost},${y(ghost)} L${xPost},${y(0)} L${xPre},${y(0)} Z`} fill={TEAL} opacity={0.07} />
                 <m.line

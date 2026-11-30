@@ -6,7 +6,7 @@ import * as d3 from 'd3'
 import { motion as m } from 'framer-motion'
 import { useMemo, useState } from 'react'
 import { Info } from '../components/Info'
-import { Tooltip, Toggle, useTooltip } from '../components/ui'
+import { Tooltip, useTooltip } from '../components/ui'
 import { exploreHref, screenCaught } from '../lib/aggregate'
 import type { Deal } from '../lib/data'
 import { usdAxis, usdBn, usdM } from '../lib/format'
@@ -16,7 +16,8 @@ import { ExploreLink } from '../components/ui'
 import { useTween } from './a34_util'
 
 export function ScreenSim({ deals }: { deals: Deal[] }) {
-  const [threshold, setThreshold] = useState<20 | 50>(20)
+  // The thesis uses the IFC’s 20% threshold only (bands A + B = every Tier 1 firm).
+  const threshold = 20 as const
   const [from, setFrom] = useState(2010)
   const [lenders, setLenders] = useState<Lender[]>([...LENDERS])
   const reduce = useReducedMotion()
@@ -32,7 +33,7 @@ export function ScreenSim({ deals }: { deals: Deal[] }) {
   const byYear = years.map((y) => {
     const pool = deals.filter((d) => d.tier1 && d.year === y && lenders.includes(d.lender))
     const sumT = d3.sum(pool, (d) => d.t1 ?? 0)
-    const caught = y >= from ? d3.sum(pool.filter((d) => (threshold === 20 ? ['A', 'B'] : ['A']).includes(d.band ?? '')), (d) => d.t1 ?? 0) : 0
+    const caught = y >= from ? d3.sum(pool.filter((d) => ['A', 'B'].includes(d.band ?? '')), (d) => d.t1 ?? 0) : 0
     return { y, total: sumT, caught, n: pool.length }
   })
 
@@ -51,17 +52,11 @@ export function ScreenSim({ deals }: { deals: Deal[] }) {
   return (
     <div className="sim">
       <div className="sim-controls">
-        <div>
-          <span className="sim-label">Screen threshold (NOVA 4 share of sales)</span>
-          <Toggle
-            label="Screen threshold"
-            value={threshold}
-            onChange={setThreshold}
-            options={[
-              { value: 20, label: '20% · main (A + B)' },
-              { value: 50, label: '50% · strict (A)' },
-            ]}
-          />
+        <div className="sim-rule">
+          <span className="sim-label">The screen</span>
+          <p style={{ margin: 0 }}>
+            Exclude manufacturers with <b>20% or more</b> of sales from ultra-processed products, the same line the IFC uses for tobacco.
+          </p>
         </div>
         <div>
           <label htmlFor="sim-year">
@@ -85,8 +80,8 @@ export function ScreenSim({ deals }: { deals: Deal[] }) {
           </div>
         </div>
         <p className="small muted" style={{ margin: 0 }}>
-          The 20% line is the IFC’s own materiality threshold for tobacco-type exposure. Banding is a coding judgement: band B firms sit
-          closer to the line, and agreement between coders was moderate.
+          Every Tier 1 firm is above the 20% line by definition, so a screen in place from 2010 catches all of it. Each firm’s share of
+          sales is a coding judgement from the best available evidence.
         </p>
       </div>
 
@@ -173,7 +168,7 @@ export function ScreenSim({ deals }: { deals: Deal[] }) {
             caught · <span style={{ display: 'inline-block', width: 10, height: 10, border: '1px dashed #9AA0A6', marginRight: 5, verticalAlign: -1 }} />
             all Tier 1 money. Core commitments, US$ at 2024 prices.
           </span>
-          <ExploreLink to={exploreHref({ lenders: lenders.length === 4 ? [] : lenders, y0: from, bands: threshold === 50 ? ['A'] : [] })} label="See these deals" />
+          <ExploreLink to={exploreHref({ lenders: lenders.length === 4 ? [] : lenders, y0: from, bands: [] })} label="See these deals" />
         </div>
       </div>
       <Tooltip tip={tip} />
@@ -182,10 +177,10 @@ export function ScreenSim({ deals }: { deals: Deal[] }) {
 }
 
 /** Caught vs missed, as one labelled bar. */
-function SplitBar({ caught, total, from, threshold }: { caught: number; total: number; from: number; threshold: 20 | 50 }) {
+function SplitBar({ caught, total, from }: { caught: number; total: number; from: number; threshold: 20 }) {
   const share = total ? caught / total : 0
   const missed = Math.max(0, total - caught)
-  const why = from > 2010 && threshold === 50 ? 'before the screen, or band B' : from > 2010 ? 'approved before the screen' : threshold === 50 ? 'band B firms (20–50% NOVA 4)' : ''
+  const why = from > 2010 ? 'approved before the screen' : ''
   return (
     <div className="sim-split" aria-hidden="true">
       <div className="sim-split-bar">

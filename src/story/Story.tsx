@@ -3,7 +3,7 @@ import { ACTS, ProgressRail } from '../components/Layout'
 import { Skeleton } from '../components/ui'
 import { useData, type SiteData } from '../lib/data'
 import Act0Hero from './Act0Hero'
-import { Summary } from './a012_Summary'
+import { jumpToAct, Summary } from './a012_Summary'
 
 // Acts 1–7 are split into their own chunks and mounted as the reader approaches,
 // so the hero paints fast on phones. Deep links (#act-n) still work: the
@@ -74,6 +74,12 @@ export default function Story() {
       Promise.all([import('./Act1Context'), import('./Act2Scale')]).then(() => setWarm(true))
     }, 1500)
     return () => window.clearTimeout(t)
+  }, [data])
+  // Deep links such as #/#act-4 (from Methods): mount the acts before it, then scroll.
+  useEffect(() => {
+    if (!data) return
+    const m = window.location.hash.match(/act-([1-7])/)
+    if (m) jumpToAct(`act-${m[1]}`)
   }, [data])
   if (!data)
     return (

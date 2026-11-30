@@ -87,7 +87,7 @@ export function Summary({ data }: { data: SiteData }) {
 }
 
 /** Mount acts up to `id`, wait until they have rendered, then scroll to it. */
-function jumpToAct(id: string) {
+export function jumpToAct(id: string) {
   window.dispatchEvent(new CustomEvent('act-jump', { detail: id }))
   const ids = Array.from({ length: Number(id.split('-')[1]) }, (_, i) => `act-${i + 1}`)
   const t0 = performance.now()

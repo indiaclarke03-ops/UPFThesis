@@ -1,79 +1,149 @@
+import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { Info } from '../components/Info'
+import { Term } from '../components/Term'
 import type { SiteData } from '../lib/data'
 import { pct, usdBn } from '../lib/format'
 import './a567_acts.css'
 
-/** Act 7 · What it means, and what is missing. */
+/** Act 7 · Conclusion (thesis Part VIII): what it means, what is missing, what next. */
 export default function Act7Close({ data }: { data: SiteData }) {
   const c = data.results.computed
-  const r = data.results
   const base = import.meta.env.BASE_URL
-  const inter = c.intermediated.map((i) => `${i.lender} ${Math.round(i.share * 100)}%`).join(', ')
+  const meta = data.meta
+  const shares = c.intermediated.map((i) => i.share * 100)
+  const lo = Math.round(Math.min(...shares))
+  const hi = Math.round(Math.max(...shares))
 
-  const limits = [
-    {
-      tag: 'Out of sight',
-      title: 'Intermediated lending',
-      text: `${inter} of commitments go through banks and funds whose end-borrowers are not published. Some may reach UPF firms; none of it can be counted.`,
-    },
+  const limits: { tag: string; title: string; text: ReactNode; info?: string }[] = [
     {
       tag: 'Promises, not payments',
       title: 'Commitments, not disbursements',
-      text: 'Lenders publish what they approve or sign. Some commitments are later cancelled or only partly drawn.',
+      text: (
+        <>
+          The figures are what lenders agreed to provide (<Term id="commitment">commitments</Term>), not what was actually paid out.
+        </>
+      ),
+    },
+    {
+      tag: 'Out of sight',
+      title: 'Lending through intermediaries is missing',
+      text: (
+        <>
+          Between {lo}% and {hi}% of each lender’s commitments went through <Term id="intermediated">banks and funds that do not name their borrowers</Term>. Any
+          UPF maker financed that way could not be found.
+        </>
+      ),
     },
     {
       tag: 'A floor',
-      title: 'Tier 1 is a lower bound',
-      text: 'Only firms with NOVA 4 at least 20% of sales count. About US$1.0bn of band C dairy, where the share was unclear, is left out.',
+      title: 'Judgement near the 20% line',
+      text: (
+        <>
+          Deciding whether a firm passes 20% of sales from ultra-processed products sometimes took judgement. Unclear cases were left out: about a further{' '}
+          {usdBn(c.band_c_mfg_usd_m)} of manufacturers where NOVA 3 vs 4 could not be settled.
+        </>
+      ),
+      info: 'band_c',
     },
     {
       tag: 'Thin records',
-      title: 'Regional firms are under-studied',
-      text: 'Most funded groups are regional or national champions with little public record, so “no evidence found” often means “not much to search”.',
+      title: 'Opposition evidence is uneven',
+      text: 'Multinationals’ lobbying and lawsuits are far better documented than those of regional and national firms, which may therefore be graded lower than their real activity.',
     },
     {
-      tag: 'Judgement',
-      title: 'Moderate inter-coder agreement',
-      text: `A second coder agreed moderately: κ ${r.kappa.role.toFixed(2)} on firm role and ${r.kappa.upf_without_unsure.toFixed(2)} on UPF status (excluding “unsure”). Bands are coding judgements, shown with their reasons.`,
-      info: 'kappa',
+      tag: 'Association, not cause',
+      title: 'A short, small regulation test',
+      text: 'Funding data start in 2010, so the test has only a three-year “before” period and 52 countries, which limits its power. Like the whole thesis, it measures association, not cause and effect.',
     },
+  ]
+
+  const checks = [
+    { icon: '?', title: 'Hard to see', text: 'Only about one dollar in seven goes to a firm you would recognise from the lender’s own disclosure.' },
+    { icon: '∅', title: 'No screening category', text: 'None of the ten exclusion lists screens out ultra-processed food or applies any nutrition test.' },
+    { icon: '≈', title: 'Unmoved by national rules', text: 'Binding regulation, which targets what consumers buy, shows no significant link to how lenders choose investments.' },
   ]
 
   return (
     <section className="act" id="act-7" aria-labelledby="act-7-title" style={{ paddingBottom: 0 }}>
       <div className="act-header">
-        <span className="act-num">Act 7 · Conclusion</span>
+        <span className="act-num">Act 7 · Conclusion · Thesis Part VIII</span>
         <h2 id="act-7-title">What it means, and what is missing</h2>
       </div>
 
       <div className="narrow">
         <ol className="a567-takeaways">
           <li>
-            Public development banks committed at least {usdBn(c.t1_core_usd_m)} to UPF manufacturers in 2010–2025, mostly to firms the public cannot see by name.
+            From 2010 to 2025 the IFC, EBRD, EIB and IDB Invest committed at least {usdBn(c.t1_core_usd_m)} to UPF manufacturers across {c.t1_deals} deals in{' '}
+            {c.n_countries} countries. Only around one dollar in seven went to a firm recognisable from lender disclosures as a major UPF company; most went to
+            national and regional companies.
           </li>
-          <li>No lender screens UPF the way all of them screen tobacco, and binding national rules show no sign of reducing the flow.</li>
+          <li>None of the ten lender exclusion lists screens out UPFs or applies any nutrition criteria.</li>
+          <li>Binding national regulation showed no significant effect on lending to UPF manufacturers.</li>
           <li>
-            {pct(c.coi_share)} of the money ({pct(c.coi_share_without_yildiz)} without Yıldız) went to groups documented as lobbying against or litigating over health
-            regulation.
+            Governments that regulate UPFs are, as shareholders of these lenders, also funding firms that challenge those rules: {pct(c.coi_share)} of the money (
+            {pct(c.coi_share_without_yildiz)} without Yıldız) went to groups graded 2–3<Info id="coi_share" />. By the WHO’s definition, that is an institutional
+            conflict of interest: a risk to the independence of health policy.
           </li>
         </ol>
       </div>
 
-      <div className="dark" style={{ padding: '14vh 0', marginTop: '8vh' }}>
-        <div className="narrow">
-          <div className="kicker">The contribution</div>
-          <p className="a567-contribution">
-            Governments do not just face UPF firms’ power: <em>they finance it, mostly out of sight.</em>
+      <div className="dark" style={{ padding: '12vh 0', marginTop: '8vh' }}>
+        <div className="container">
+          <div className="narrow" style={{ padding: 0 }}>
+            <div className="kicker">The big picture</div>
+            <p className="a567-contribution">
+              Public money reaches the UPF industry <em>largely out of sight</em> of every check that could act on it.
+            </p>
+          </div>
+          <div className="a567-checks">
+            {checks.map((k) => (
+              <div className="a567-check" key={k.title}>
+                <span className="a567-check-icon" aria-hidden="true">
+                  {k.icon}
+                </span>
+                <h4>{k.title}</h4>
+                <p>{k.text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="narrow" style={{ paddingTop: '10vh' }}>
+        <div className="kicker">What should change</div>
+        <h3>Visibility, not a ban</h3>
+        <p>
+          Development lenders also advance jobs, food security and environmental goals, and they put money where private investors will not. Excluding UPF makers
+          would involve trade-offs, so the thesis does not argue for a ban. It argues for:
+        </p>
+        <ul className="a567-recs">
+          <li>
+            <strong>More visibility</strong> across the UPF industry and where its money comes from.
+          </li>
+          <li>
+            <strong>Governments that know</strong> when banks they own are financing an industry they regulate.
+          </li>
+          <li>
+            <strong>Nutrition criteria</strong> in lenders’ frameworks, so it is clear how their money relates to food and health.
+          </li>
+        </ul>
+        <div className="a567-plain">
+          <div className="kicker">Why now</div>
+          <p>
+            UPF consumption is still rising towards high-income levels, and many countries are only beginning to regulate. The thesis does not show that this
+            lending causes more UPF to be eaten, but the loop it identifies makes that link plausible. Bringing public finance into the debate now is early enough for
+            change.
           </p>
         </div>
       </div>
 
-      <div className="container" style={{ padding: '10vh var(--gutter) 4vh' }}>
+      <div className="container" style={{ padding: '8vh var(--gutter) 4vh' }}>
         <div className="kicker">Honest limits</div>
         <h3>What this data cannot see</h3>
         <p className="muted" style={{ maxWidth: 640 }}>
-          Every number on this site is a lower bound drawn from what lenders choose to publish. These are the gaps that matter most for reading it.
+          Where a limit forced a choice, the more cautious option was taken, so the findings are more likely to understate than overstate the link between public money
+          and the UPF industry.
         </p>
         <div className="a567-limits">
           {limits.map((l) => (
@@ -87,6 +157,14 @@ export default function Act7Close({ data }: { data: SiteData }) {
             </div>
           ))}
         </div>
+
+        <h3 style={{ marginTop: '3rem' }}>Questions for future research</h3>
+        <ul className="a567-recs">
+          <li>Repeat the regulation test with a longer “before” period, using lending data from before 2010.</li>
+          <li>Include more low-income countries, where UPF markets are still young and rules may matter most.</li>
+          <li>Test whether firms that oppose regulation receive more public money than firms that do not.</li>
+          <li>Apply the same approach to other sectors: the transparency gap is unlikely to be unique to food.</li>
+        </ul>
       </div>
 
       <div className="container" style={{ padding: '4vh var(--gutter) 10vh' }}>
@@ -97,8 +175,8 @@ export default function Act7Close({ data }: { data: SiteData }) {
             <span className="small muted">Every deal, country and firm behind each number, with filters you can share.</span>
           </Link>
           <Link to="/methods" className="a567-linkcard">
-            <strong>Methods &amp; data →</strong>
-            <span className="small muted">Counting rules, the UPF-firm definition, validation, sources and limitations.</span>
+            <strong>Methods &amp; sources →</strong>
+            <span className="small muted">How deals, firms and rules were coded, the data sources and the full bibliography.</span>
           </Link>
           <a href={`${base}data/deals.json`} className="a567-linkcard" download>
             <strong>Download the data ↓</strong>
@@ -107,8 +185,10 @@ export default function Act7Close({ data }: { data: SiteData }) {
             </span>
           </a>
           <Link to="/methods" className="a567-linkcard">
-            <strong>Read the thesis →</strong>
-            <span className="small muted">“Funding What We Regulate”, NYU Center for Global Affairs, 2026. Citation on the methods page.</span>
+            <strong>The thesis →</strong>
+            <span className="small muted a567-cite">
+              {meta.author}, “{meta.title}.” MS thesis, Center for Global Affairs, New York University, {meta.submitted}. Advisor: {meta.advisor}.
+            </span>
           </Link>
         </div>
         <p className="small muted" style={{ marginTop: '1rem' }}>

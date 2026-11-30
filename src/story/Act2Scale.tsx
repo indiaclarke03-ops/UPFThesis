@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { FogBars, GapGrid, NamedShareBar, ParentPack } from '../charts/a012_Act2'
+import { FogBars, GapGrid, NamedShareBar, ParentPack, TopTenParents } from '../charts/a012_Act2'
 import { ConditionMap } from '../charts/a012_ConditionMap'
 import { LenderStream } from '../charts/LenderStream'
 import { Info } from '../components/Info'
+import { Term } from '../components/Term'
 import { ScrollStory } from '../components/ScrollStory'
 import { ActEnd, ChartFrame } from '../components/ui'
 import { exploreHref, filterDeals, DEFAULT_FILTERS, byYearLender } from '../lib/aggregate'
@@ -12,7 +13,7 @@ import { pct, usdBn, usdM } from '../lib/format'
 import { LENDERS } from '../lib/tokens'
 import './a012_acts.css'
 
-/** Act 2 · H1: how much, and how visible. */
+/** Act 2 · Question 1 (thesis Part IV): how much, and how visible. */
 export default function Act2Scale({ data }: { data: SiteData }) {
   const c = data.results.computed
   const t1 = filterDeals(data.deals, DEFAULT_FILTERS)
@@ -21,45 +22,56 @@ export default function Act2Scale({ data }: { data: SiteData }) {
   const h1 = c.h1
 
   /* ---------------------------------------------------------------- 1 scale */
+  const lenderShare = (l: keyof typeof c.by_lender) => c.by_lender[l].usd_m / c.t1_core_usd_m
   const scaleSteps = [
     <p key="0">
-      Between 2010 and 2025, four public development lenders committed <strong>at least {usdBn(c.t1_core_usd_m)}</strong>
-      <Info id="t1_total" /> to manufacturers whose sales are mostly ultra-processed.
+      Between 2010 and 2025, four public <Term id="dfi">development lenders</Term> committed <strong>at least {usdBn(c.t1_core_usd_m)}</strong>
+      <Info id="t1_total" /> to ultra-processed food manufacturers: <strong>{c.t1_deals} deals</strong> in <strong>{c.n_countries} countries</strong>, picked
+      out of {data.deals.length} <Term id="commitment">commitments</Term> to food manufacturers in 95 countries.
     </p>,
     <p key="1">
-      Two lenders dominate: the World Bank’s <strong>IFC ({usdM(c.by_lender.IFC.usd_m, 0)})</strong> and the{' '}
-      <strong>EBRD ({usdM(c.by_lender.EBRD.usd_m, 0)})</strong>. The EIB and IDB Invest add {usdM(c.by_lender.EIB.usd_m + c.by_lender['IDB Invest'].usd_m, 0)}.
+      Two lenders dominate. The World Bank’s <strong>IFC ({usdBn(c.by_lender.IFC.usd_m)})</strong> and the <strong>EBRD ({usdBn(c.by_lender.EBRD.usd_m)})</strong>{' '}
+      together gave <strong>{pct(lenderShare('IFC') + lenderShare('EBRD'), 0)}</strong>. The EIB ({pct(lenderShare('EIB'), 0)}) and IDB Invest (
+      {pct(lenderShare('IDB Invest'), 0)}) made far fewer deals: {c.by_lender.EIB.deals} and {c.by_lender['IDB Invest'].deals}.
       <Info id="by_lender" />
     </p>,
     <p key="2">
-      The flow is not shrinking. Four-year totals roughly doubled, from <strong>{usdBn(c.by_period['2010-13'].usd_m)}</strong> in 2010–13 to{' '}
-      <strong>{usdBn(c.by_period['2022-25'].usd_m)}</strong> in 2022–25.
+      Lending grew overall, but <strong>not in a straight line</strong>: {usdBn(c.by_period['2010-13'].usd_m)} in 2010–13 ({c.by_period['2010-13'].deals} deals),{' '}
+      {usdBn(c.by_period['2014-17'].usd_m)} in 2014–17, a dip in 2018–21 (mostly in 2021, possibly the pandemic), then{' '}
+      <strong>{usdBn(c.by_period['2022-25'].usd_m)}</strong> in 2022–25 ({c.by_period['2022-25'].deals} deals).
       <Info id="by_period" />
     </p>,
     <p key="3">
-      One deal does not explain the rise. Drop the 2024 Coca-Cola İçecek loan and 2022–25 is still <strong>{usdBn(c.period_2022_25_without_cci)}</strong>.
+      Why “at least”? The total leaves out manufacturers where the line between processed and ultra-processed could not be drawn with
+      confidence: about a further <strong>{usdBn(c.band_c_mfg_usd_m, 1)}</strong>
+      <Info id="band_c" />. It also leaves out <Term id="intermediated">money lent through banks and funds</Term> that do not name their borrowers.
+      <span className="a012-plain">In plain terms: the true figure is probably higher.</span>
     </p>,
   ]
 
   /* ------------------------------------------------------------- 2 gap reveal */
   const gapSteps = [
     <p key="0">
-      Who could see this money? Of {c.t1_deals} Tier 1 deals, only <strong>{h1.All.deals_named}</strong> name a borrower that appears on the list of
-      30 global UPF companies.
+      Could the public see this money? Each borrower’s name, as the lender published it, was checked against the{' '}
+      <strong>30 largest food and beverage manufacturers</strong> in the ATNi Global Index 2024. Only <strong>{h1.All.deals_named}</strong> of{' '}
+      {c.t1_deals} Tier 1 deals matched.
       <Info id="named_deals" />
     </p>,
     <p key="1">
-      The rest are UPF manufacturers too. They just do not carry a famous name, so a reader of the lenders’ disclosures would not recognise them.
+      The other {c.t1_deals - h1.All.deals_named} are ultra-processed food manufacturers too. They just do not carry a famous name, so a reader of the
+      lenders’ disclosures would not recognise them.
     </p>,
     <p key="2">
-      In money: <strong>{usdM(h1.All.m1, 0)}</strong> went to named firms, out of <strong>{usdM(h1.All.m2, 0)}</strong>. The pooled gap is{' '}
-      <strong>{h1.All.gap?.toFixed(2)}</strong>.
+      In money: <strong>{usdM(h1.All.m1, 0)}</strong> went to recognisable names, out of <strong>{usdM(h1.All.m2, 0)}</strong>. So only{' '}
+      <strong>about one dollar in seven</strong> is visible this way. The real scale is almost seven times what it appears (
+      <Term id="disclosure">disclosure gap</Term> {h1.All.gap?.toFixed(2)}).
       <Info id="h1_gap" />
     </p>,
     <p key="3">
-      The gap holds at every lender with a named recipient: EBRD’s is largest. IDB Invest named none at all. Counting researched parent companies,
-      the pooled gap is still <strong>{h1.All.gap_parent?.toFixed(1)}</strong>.
+      The pattern holds at each lender with a named borrower, and is largest at the EBRD. IDB Invest named none at all. Even counting researched
+      parent companies, the overall gap is still <strong>{h1.All.gap_parent?.toFixed(1)}</strong>.
       <Info id="h1_gap_lender" />
+      <span className="a012-plain">In plain terms: most of this public money is hard to see from what lenders publish.</span>
     </p>,
   ]
 
@@ -67,36 +79,46 @@ export default function Act2Scale({ data }: { data: SiteData }) {
   const top3 = c.top_parents.slice(0, 3)
   const packSteps = [
     <p key="0">
-      The money went to <strong>{c.n_parent_groups} parent groups</strong>. Each circle is one, sized by Tier 1 money. Hover to see who they are.
+      The money went to <strong>{c.n_parent_groups} <Term id="parent">parent groups</Term></strong>. Each circle is one, sized by its Tier 1 money. Hover
+      or tap to see who they are.
     </p>,
     <p key="1">
-      Three stand out: the <strong>{parentName(top3[0].parent)}</strong> ({usdM(top3[0].usd_m)}, {pct(top3[0].share)}),{' '}
-      <strong>{parentName(top3[1].parent)}</strong> ({usdM(top3[1].usd_m)}) and <strong>{parentName(top3[2].parent)}</strong> ({usdM(top3[2].usd_m)}).
+      The largest is the <strong>{parentName(top3[0].parent)}</strong>: {usdBn(top3[0].usd_m)}, or <strong>{pct(top3[0].share, 0)}</strong> of the
+      total. Next come <strong>{parentName(top3[1].parent)}</strong> ({usdM(top3[1].usd_m, 0)}) and <strong>{parentName(top3[2].parent)}</strong> (
+      {usdM(top3[2].usd_m, 0)}).
       <Info id="top_parents" />
     </p>,
     <p key="2">
-      It is concentrated. The top five groups take <strong>{pct(c.top5_share)}</strong> of the money; the top ten take <strong>{pct(c.top10_share)}</strong>.
+      It is concentrated. The top five groups received <strong>{pct(c.top5_share)}</strong> of the money; the top ten received{' '}
+      <strong>{pct(c.top10_share)}</strong>.
     </p>,
     <p key="3">
-      The twist: only about <strong>{pct(c.named_list_share, 0)}</strong> goes to groups on the global top-30 list. Most goes to regional and
-      national champions, which is why screening by famous names misses it.
-      <Info id="named_share" />
+      But most of the top ten are not global giants. They are <strong>national and regional champions</strong> such as PRAN in Bangladesh, Maspex in
+      Poland and CMI in Central America: market leaders at home, often missing from the global lists used to track the industry.
+      <span className="a012-plain">In plain terms: blaming only multinationals misses much of where the money goes.</span>
     </p>,
   ]
+
+  const inc = c.by_income_at_approval
+  const located = c.money_with_country.usd_m
+  const [tur, egy] = c.top_countries
 
   return (
     <section className="act" id="act-2" aria-labelledby="act-2-title">
       <div className="act-header">
-        <span className="act-num">Act 2 · Hypothesis 1</span>
+        <span className="act-num">Act 2 · Question 1 · Thesis Part IV</span>
         <h2 id="act-2-title">How much, and how visible</h2>
-        <p className="lede">The money is large, it is growing, and most of it goes to firms the public would never recognise.</p>
+        <p className="lede">
+          How much public money reaches ultra-processed food manufacturers, and how much of it can you actually see in what lenders publish? The
+          answer: billions, and very little of it.
+        </p>
       </div>
 
       {/* 1 · Scale */}
       <ScrollStory
         id="act-2-scale"
         steps={scaleSteps}
-        stepLabels={['Total', 'By lender', 'The trend', 'One deal?']}
+        stepLabels={['Total', 'By lender', 'The trend', 'Why “at least”']}
         graphic={(step) => (
           <ChartFrame
             title="Public money to ultra-processed food manufacturers"
@@ -105,7 +127,25 @@ export default function Act2Scale({ data }: { data: SiteData }) {
             table={{ head: ['Year', ...LENDERS, 'Total'], rows: rows.map((r) => [r.year, ...LENDERS.map((l) => r[l].toFixed(1)), LENDERS.reduce((s, l) => s + r[l], 0).toFixed(1)]) }}
             explore={{ to: exploreHref({}), label: 'Explore every deal' }}
           >
-            <LenderStream deals={t1} mode={step === 0 ? 'total' : step === 1 ? 'lenders' : 'periods'} showCci={step >= 3} trend={step === 2} peaks={step === 0} />
+            <LenderStream deals={t1} mode={step === 0 ? 'total' : step === 1 ? 'lenders' : 'periods'} trend={step === 2} peaks={step === 0} />
+            {step === 3 && (
+              <div className="a012-atleast" aria-hidden="true">
+                <div className="a012-atleast-bar">
+                  <span className="counted" style={{ flex: c.t1_core_usd_m }}>
+                    Counted: {usdBn(c.t1_core_usd_m)}
+                  </span>
+                  <span className="bandc" style={{ flex: c.band_c_mfg_usd_m }}>
+                    + ~{usdBn(c.band_c_mfg_usd_m, 1)} unclear
+                  </span>
+                  <span className="fog">+ ?</span>
+                </div>
+                <div className="a012-atleast-key small muted">
+                  <span>Tier 1 total</span>
+                  <span>NOVA 3 or 4 unclear (band C)</span>
+                  <span>Lent through intermediaries: unknown</span>
+                </div>
+              </div>
+            )}
           </ChartFrame>
         )}
       />
@@ -122,7 +162,7 @@ export default function Act2Scale({ data }: { data: SiteData }) {
         graphic={(step) => (
           <ChartFrame
             title={step < 2 ? 'The 153 Tier 1 deals, by lender' : 'Named versus all Tier 1 money, by lender'}
-            sub={step < 1 ? 'Lit: borrowers whose published name matches the list of 30 global UPF companies' : 'Every square is one Tier 1 deal'}
+            sub={step < 1 ? 'Lit: deals whose published borrower name is on the ATNi list of the 30 largest food and beverage manufacturers' : 'Every square is one Tier 1 deal'}
             summary={`Unit grid of ${c.t1_deals} Tier 1 deals by lender. ${h1.All.deals_named} carry a listed name. Gap ratio (all Tier 1 money ÷ money to named borrowers): pooled ${h1.All.gap}, IFC ${h1.IFC.gap}, EBRD ${h1.EBRD.gap}, EIB ${h1.EIB.gap}, IDB Invest undefined. With parent companies: pooled ${h1.All.gap_parent}.`}
             table={{
               head: ['Lender', 'Tier 1 deals', 'Named deals', 'Named US$m', 'All US$m', 'Gap', 'Gap with parents'],
@@ -133,8 +173,8 @@ export default function Act2Scale({ data }: { data: SiteData }) {
             <div className="a012-hide-stacked" style={{ minHeight: 120 }}>
               {step >= 2 && (
                 <p className="a012-bigtype" style={{ margin: '0 0 1rem' }}>
-                  All Tier 1 money is about <em>seven times</em> the money to named firms: for every dollar going to a firm visible by name, about six
-                  more go to UPF firms that are not.
+                  About <em>one dollar in seven</em> went to a firm you would recognise from the lender’s disclosure. The other six went to UPF
+                  manufacturers that are not visible by name.
                 </p>
               )}
               {step === 1 && (
@@ -152,8 +192,8 @@ export default function Act2Scale({ data }: { data: SiteData }) {
             {step >= 3 && (
               <p className="small" style={{ marginTop: 8 }}>
                 Pooled gap: <b className="num">{(parents ? h1.All.gap_parent : h1.All.gap)?.toFixed(2)}</b>{' '}
-                {parents ? '(counting researched parent companies)' : '(names as published)'}. Rule set in advance: supported if ≥ 2 overall and &gt; 1 at
-                every lender.
+                {parents ? '(counting researched parent companies)' : '(names as published)'}. A gap above 1 means money is going to firms you cannot recognise by
+                name.
               </p>
             )}
           </ChartFrame>
@@ -163,10 +203,10 @@ export default function Act2Scale({ data }: { data: SiteData }) {
       {/* 3 · Fog */}
       <div className="a012-section-break">
         <div className="kicker">The money you cannot see at all</div>
-        <h3>A quarter to over half of each lender’s commitments disappear into intermediaries</h3>
+        <h3>Between 25% and 56% of each lender’s commitments go through intermediaries</h3>
         <p className="muted">
-          Loans to banks and investment funds are re-lent to firms the lenders do not name. Whatever reaches UPF manufacturers that way is
-          invisible, and is not in the US$6.43bn.
+          Loans to banks and investment funds are lent on to firms the lenders do not name. The IFC’s own accountability office says it “knows very
+          little” about where that money ends up. Whatever reaches UPF manufacturers this way cannot be traced, so it is not in the US$6.43bn.
         </p>
       </div>
       <div className="narrow" style={{ maxWidth: 900, marginTop: '2rem' }}>
@@ -188,7 +228,7 @@ export default function Act2Scale({ data }: { data: SiteData }) {
         id="act-2-parents"
         side="right"
         steps={packSteps}
-        stepLabels={['82 groups', 'Top three', 'Concentration', 'Global names?']}
+        stepLabels={['82 groups', 'Top three', 'Concentration', 'Home champions']}
         graphic={(step) => (
           <ChartFrame
             title="Parent groups receiving Tier 1 money"
@@ -198,15 +238,19 @@ export default function Act2Scale({ data }: { data: SiteData }) {
             explore={{ to: exploreHref({}), label: 'Explore the groups' }}
           >
             {step >= 3 ? (
-              <div style={{ padding: '1rem 0' }}>
-                <p className="a012-bigtype" style={{ marginBottom: '1.2rem' }}>
-                  Only about <em>{pct(c.named_list_share, 0)}</em> of the money reaches groups on the global top-30 list.
-                </p>
-                <NamedShareBar data={data} />
-                <p className="small muted" style={{ marginTop: '1rem' }}>
-                  {usdM(h1.All.m1b, 0)} of {usdM(h1.All.m2, 0)} (H1 measure 1b ÷ measure 2). A screen built around famous global names would miss most of
-                  the money, which goes to groups known mainly in their own region.
-                </p>
+              <div style={{ padding: '0.5rem 0' }}>
+                <TopTenParents data={data} />
+                <details className="a012-more">
+                  <summary>Counting parent companies, how much reaches groups on the top-30 list?</summary>
+                  <div style={{ marginTop: '0.6rem' }}>
+                    <NamedShareBar data={data} />
+                    <p className="small muted" style={{ marginTop: '0.6rem' }}>
+                      About {pct(c.named_list_share, 0)} ({usdM(h1.All.m1b, 0)} of {usdM(h1.All.m2, 0)}) once each borrower is traced to its owner. That
+                      takes research the lenders’ disclosures do not provide.
+                      <Info id="named_share" />
+                    </p>
+                  </div>
+                </details>
               </div>
             ) : (
               <>
@@ -238,17 +282,47 @@ export default function Act2Scale({ data }: { data: SiteData }) {
       {/* 5 · Where it goes */}
       <div className="a012-section-break">
         <div className="kicker">Where it goes</div>
-        <h3>The money goes to middle-income markets</h3>
+        <h3>Two-thirds went to middle-income countries</h3>
         <p className="muted">
-          {c.n_countries} countries received Tier 1 money, plus five regional deals. Two thirds of the money with a country went to middle-income
-          markets: the markets where ultra-processed food sales are growing fastest.
+          {c.n_countries} countries received Tier 1 money, plus {c.regional.deals} regional deals. Most went to middle-income markets, where
+          ultra-processed food sales are rising fastest and traditional diets have not yet been displaced. The patterns below describe where the money
+          went, not what it caused.
+        </p>
+        <div className="a012-geo-stats">
+          <div className="a012-stat">
+            <b>{pct(inc.Middle.usd_m / c.t1_core_usd_m, 0)}</b>
+            <span>
+              to middle-income countries ({usdBn(inc.Middle.usd_m)}, {inc.Middle.deals} deals), by income group at approval
+            </span>
+          </div>
+          <div className="a012-stat">
+            <b>{usdM(inc.Low.usd_m, 0)}</b>
+            <span>to low-income countries, against {usdBn(inc.High.usd_m)} to high-income ones</span>
+          </div>
+          <div className="a012-stat">
+            <b>{(tur.usd_m / egy.usd_m).toFixed(1)}×</b>
+            <span>
+              {countryName(tur.name)} ({usdBn(tur.usd_m)}) received more than twice the next country, {countryName(egy.name)}
+            </span>
+          </div>
+          <div className="a012-stat">
+            <b>{pct(c.top5_countries_share_of_located, 0)}</b>
+            <span>
+              to the top five countries, out of the {usdBn(located)} that can be placed in a single country
+              <Info id="top_countries" />
+            </span>
+          </div>
+        </div>
+        <p className="small" style={{ marginTop: '1rem' }}>
+          <strong>Why Germany and the Netherlands?</strong> They make the top ten because of EIB loans to Müller and FrieslandCampina for research and
+          production inside the EU: shareholder governments of the EIB financing UPF manufacturers within their own borders.
         </p>
       </div>
       <div className="container" style={{ marginTop: '2rem' }}>
         <ChartFrame
           title="Tier 1 money by country, 2010–2025"
           sub="Use the buttons to change the conditions; hover a country for its total, deals and income group"
-          summary={`Choropleth of Tier 1 money. Top five: ${c.top_countries.slice(0, 5).map((t) => `${countryName(t.name)} ${usdM(t.usd_m)}`).join('; ')}. Middle-income countries took ${Math.round(c.by_income_2010.Middle.share * 100)}% of country money.`}
+          summary={`Choropleth of Tier 1 money. Top five: ${c.top_countries.slice(0, 5).map((t) => `${countryName(t.name)} ${usdM(t.usd_m)}`).join('; ')}. Middle-income countries took ${pct(inc.Middle.usd_m / c.t1_core_usd_m, 0)} of all Tier 1 money (income group at approval).`}
           table={{
             head: ['Country', 'Tier 1 US$m', 'Deals', 'Per 1,000 people (US$)', 'Income 2010'],
             rows: data.countries

@@ -61,7 +61,7 @@ export function CoiCards({ firms, withoutYildiz }: { firms: Firm[]; withoutYildi
             <div className="small muted">{f.countries.map(countryName).join(' · ')}</div>
             {isY && (
               <p className="small a567-note">
-                Grade rests on UK evidence for pladis; its funded deals are mostly in Türkiye, where no evidence was found.
+                Grade rests on UK evidence for pladis; its funded deals are mostly in Turkey, where no evidence was found.
               </p>
             )}
             <Evidence text={ev} />

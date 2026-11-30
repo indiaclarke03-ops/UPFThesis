@@ -273,7 +273,7 @@ export function ConditionMap({ data }: { data: SiteData }) {
           {regional.length > 0 && (
             <p className="small" style={{ marginTop: 6 }}>
               Not on the map: {usdM(regionalUsd)} in {regional.length} regional deal{regional.length === 1 ? '' : 's'}
-              {cci ? ', including the US$250m Coca-Cola İçecek deal booked to “Central Asia and Türkiye” (not in Türkiye’s total)' : ''}.
+              {cci ? ', including the US$250m Coca-Cola İçecek deal booked to “Central Asia and Türkiye” (not in Turkey’s total)' : ''}.
               <Info id="top_countries" />
             </p>
           )}
