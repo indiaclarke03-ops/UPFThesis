@@ -1316,6 +1316,9 @@
     display: block;
     margin: 0.1rem 0 0;
     width: fit-content;
+    max-width: 100%;
+    white-space: normal;
+    border-radius: 8px;
   }
 }
 .a012-more {

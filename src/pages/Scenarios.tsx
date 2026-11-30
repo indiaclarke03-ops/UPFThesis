@@ -450,7 +450,8 @@ function FutureChart({ hist, paths, shown, band }: { hist: { year: number; v: nu
           </defs>
           <g transform={`translate(${mg.l},${mg.t})`}>
             <rect x={x(2025.5)} y={0} width={Math.max(0, iw - x(2025.5))} height={ih} fill="url(#xs-hatch)" />
-            <text x={x(2025.5) + 6} y={-8} fontSize={10} fontWeight={700} fill="#6B4A00" letterSpacing="0.06em">
+            {/* narrow: the hatched zone is too thin for the word, so it right-aligns to the chart edge */}
+            <text x={width < 560 ? iw : x(2025.5) + 6} y={-8} textAnchor={width < 560 ? 'end' : 'start'} fontSize={10} fontWeight={700} fill="#6B4A00" letterSpacing="0.06em">
               ILLUSTRATIVE
             </text>
             {y.ticks(5).map((t) => (
@@ -462,7 +463,7 @@ function FutureChart({ hist, paths, shown, band }: { hist: { year: number; v: nu
               </g>
             ))}
             {[2010, 2015, 2020, 2025, 2030].map((yr) => (
-              <text key={yr} x={x(yr)} y={ih + 18} textAnchor="middle" fontSize={11} fill="var(--muted)">
+              <text key={yr} x={x(yr)} y={ih + 18} textAnchor={yr === 2030 && width < 560 ? 'end' : 'middle'} fontSize={11} fill="var(--muted)">
                 {yr}
               </text>
             ))}

@@ -76,12 +76,31 @@
   opacity: 0.45;
   border-style: dashed;
 }
+.a567-card {
+  container-type: inline-size;
+}
 .a567-card header {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   gap: 0.6rem;
   align-items: center;
   margin-bottom: 0.6rem;
+}
+.a567-card header > div {
+  min-width: 0;
+}
+.a567-money {
+  white-space: nowrap;
+}
+/* narrow cards: the amount drops under the name instead of squeezing it */
+@container (max-width: 340px) {
+  .a567-card header {
+    grid-template-columns: auto minmax(0, 1fr);
+    row-gap: 0.15rem;
+  }
+  .a567-card header .a567-money {
+    grid-column: 2;
+  }
 }
 .a567-card h4 {
   font-family: var(--serif);

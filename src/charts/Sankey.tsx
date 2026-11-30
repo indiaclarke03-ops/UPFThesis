@@ -266,9 +266,9 @@ export function FollowTheMoney({ deals, firmByParent, height: hProp }: FollowThe
           {heads.map((h, i) => (
             <text
               key={h}
-              x={i === cols - 1 ? (colX[i] ?? 0) + (narrow ? 10 : 14) : colX[i]}
+              x={i === cols - 1 && narrow ? (colX[i] ?? 0) + 10 : colX[i]}
               y={14}
-              textAnchor={i === cols - 1 ? 'end' : 'start'}
+              textAnchor={i === cols - 1 && narrow ? 'end' : 'start'}
               fontSize={narrow ? 9.5 : 10.5}
               fontWeight={700}
               letterSpacing="0.08em"
@@ -337,7 +337,10 @@ export function FollowTheMoney({ deals, firmByParent, height: hProp }: FollowThe
             const on = active === n.id || validSel === n.id
             const nodeVal = sel ? d3.sum(sel.rows.filter((r) => inRow(r, n.id)), (r) => r.v) : v
             const dim = sel && nodeVal <= 0
-            const lx = last ? (n.x0 ?? 0) - 6 : (n.x1 ?? 0) + 6
+            // the last column's labels sit in the room reserved on the right (or inside on phones),
+            // so they never run into the parent-group labels to their left
+            const endInside = last && narrow
+            const lx = endInside ? (n.x0 ?? 0) - 6 : (n.x1 ?? 0) + 6
             const cy = ((n.y0 ?? 0) + (n.y1 ?? 0)) / 2
             const nameColor = n.id.startsWith('L:') ? lenderText[n.label as Lender] : INK
             const two = h >= 22
@@ -376,7 +379,7 @@ export function FollowTheMoney({ deals, firmByParent, height: hProp }: FollowThe
                   strokeWidth={on ? 2 : 1}
                 />
                 <rect x={(n.x0 ?? 0) - 4} y={(n.y0 ?? 0) - 3} width={(n.x1 ?? 0) - (n.x0 ?? 0) + 8} height={h + 6} fill="transparent" />
-                <text x={lx} y={cy} dy={two && !dim ? '-0.2em' : '0.32em'} textAnchor={last ? 'end' : 'start'} fontSize={narrow ? 10 : 11.5} fontWeight={on ? 750 : 620} fill={nameColor} {...halo}>
+                <text x={lx} y={cy} dy={two && !dim ? '-0.2em' : '0.32em'} textAnchor={endInside ? 'end' : 'start'} fontSize={narrow ? 10 : 11.5} fontWeight={on ? 750 : 620} fill={nameColor} {...halo}>
                   {name}
                   {!two && !dim && (
                     <tspan fontWeight={450} fill={MUTED}>
@@ -386,7 +389,7 @@ export function FollowTheMoney({ deals, firmByParent, height: hProp }: FollowThe
                   )}
                 </text>
                 {two && !dim && (
-                  <text x={lx} y={cy} dy="1em" textAnchor={last ? 'end' : 'start'} fontSize={narrow ? 9.5 : 10.5} fill={MUTED} {...halo}>
+                  <text x={lx} y={cy} dy="1em" textAnchor={endInside ? 'end' : 'start'} fontSize={narrow ? 9.5 : 10.5} fill={MUTED} {...halo}>
                     {' '}
                     {val}
                   </text>

@@ -129,7 +129,7 @@
 }
 .pf-deal {
   display: grid;
-  grid-template-columns: 70px 44px minmax(0, 1fr) 40px 90px;
+  grid-template-columns: 70px 44px minmax(0, 1fr) 40px minmax(90px, max-content);
   gap: 0.5rem;
   align-items: center;
   font-size: 0.8rem;
@@ -184,7 +184,7 @@
     grid-template-columns: 100px minmax(0, 1fr);
   }
   .pf-deal {
-    grid-template-columns: 62px 40px minmax(0, 1fr) 70px;
+    grid-template-columns: 62px 40px minmax(0, 1fr) max-content;
   }
   .pf-deal .band {
     display: none;

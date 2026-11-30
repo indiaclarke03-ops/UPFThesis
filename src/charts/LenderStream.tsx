@@ -41,7 +41,8 @@ export function LenderStream({ deals, mode = 'periods', highlight = null, showCc
   const { tip, show, move, hide } = useTooltip()
   const [hoverYear, setHoverYear] = useState<number | null>(null)
   const height = hProp ?? Math.max(300, Math.min(520, width * 0.62))
-  const margin = { top: 28, right: width < 560 ? 12 : 96, bottom: mode === 'periods' ? 76 : 36, left: 52 }
+  const narrow = width < 560
+  const margin = { top: trend && narrow ? 50 : 28, right: width < 560 ? 12 : 96, bottom: mode === 'periods' ? 76 : 36, left: 52 }
   const iw = Math.max(0, width - margin.left - margin.right)
   const ih = Math.max(0, height - margin.top - margin.bottom)
 
@@ -125,7 +126,7 @@ export function LenderStream({ deals, mode = 'periods', highlight = null, showCc
             </text>
             {/* x axis */}
             {d3.range(2010, 2026, width < 560 ? 3 : 1).map((yr) => (
-              <text key={yr} x={x(yr)} y={ih + 18} textAnchor="middle" fontSize={11} fill={hoverYear === yr ? ink : muted} fontWeight={hoverYear === yr ? 650 : 400}>
+              <text key={yr} x={x(yr) + (narrow && yr === 2025 ? 6 : 0)} y={ih + 18} textAnchor={narrow && yr === 2025 ? 'end' : 'middle'} fontSize={11} fill={hoverYear === yr ? ink : muted} fontWeight={hoverYear === yr ? 650 : 400}>
                 {width < 560 || yr % 5 === 0 || hoverYear === yr ? yr : `’${String(yr).slice(2)}`}
               </text>
             ))}
@@ -169,8 +170,10 @@ export function LenderStream({ deals, mode = 'periods', highlight = null, showCc
                 const mids = avgs.map((p) => [(x(p.y0) + x(p.y1)) / 2, y(p.avg)] as const)
                 const r21 = rows.find((r) => r.year === 2021)
                 const t21 = r21 ? LENDERS.reduce((s2, l) => s2 + r21[l], 0) : 0
-                const pillW = width < 560 ? 196 : 230
-                const pillX = Math.max(pillW / 2, iw - pillW / 2)
+                const pillW = narrow ? 214 : 230
+                // phones: the pill gets its own row above the axis title so the two never collide
+                const pillX = narrow ? iw / 2 - (margin.left - margin.right) / 2 : Math.max(pillW / 2, iw - pillW / 2)
+                const pillY = narrow ? -46 : -24
                 return (
                   <m.g initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: dur, delay: reduce ? 0 : 0.25 }} pointerEvents="none">
                     {avgs.map((p) => (
@@ -190,16 +193,19 @@ export function LenderStream({ deals, mode = 'periods', highlight = null, showCc
                     {r21 && (
                       <g>
                         <circle cx={x(2021)} cy={y(t21)} r={6} fill="none" stroke="#B05A2B" strokeWidth={2} />
-                        <text x={x(2021)} y={Math.min(ih - 6, y(t21) + 22)} textAnchor="middle" fontSize={11} fontWeight={700} fill={ink}>
-                          2021 dip
-                        </text>
-                        <text x={x(2021)} y={Math.min(ih + 8, y(t21) + 35)} textAnchor="middle" fontSize={10} fill={muted}>
-                          {usdAxis(t21)}, likely COVID-19
-                        </text>
+                        {/* label sits in the empty valley above the dip, haloed so it stays legible over the bands */}
+                        <g fill={ink} stroke={dark ? '#0B1426' : '#F7F5F1'} strokeWidth={3} strokeLinejoin="round" paintOrder="stroke">
+                          <text x={x(2021)} y={y(t21) - 30} textAnchor="middle" fontSize={11} fontWeight={700}>
+                            2021 dip
+                          </text>
+                          <text x={x(2021)} y={y(t21) - 16} textAnchor="middle" fontSize={10} fill={muted}>
+                            {usdAxis(t21)}, likely COVID-19
+                          </text>
+                        </g>
                       </g>
                     )}
-                    <rect x={pillX - pillW / 2} y={-24} width={pillW} height={22} rx={11} fill="#B05A2B" />
-                    <text x={pillX} y={-9} textAnchor="middle" fontSize={12} fontWeight={700} fill="#fff">
+                    <rect x={pillX - pillW / 2} y={pillY} width={pillW} height={22} rx={11} fill="#B05A2B" />
+                    <text x={pillX} y={pillY + 15} textAnchor="middle" fontSize={narrow ? 11 : 12} fontWeight={700} fill="#fff">
                       Up overall, but not in a straight line
                     </text>
                   </m.g>
@@ -214,7 +220,7 @@ export function LenderStream({ deals, mode = 'periods', highlight = null, showCc
                 .map((pk) => (
                   <g key={'pk' + pk.year} pointerEvents="none">
                     <circle cx={x(pk.year)} cy={y(pk.tot)} r={3.5} fill={ink} />
-                    <text x={x(pk.year)} y={y(pk.tot) - 9} textAnchor="middle" fontSize={11} fontWeight={700} fill={ink}>
+                    <text x={x(pk.year) > iw - 40 ? x(pk.year) + 6 : x(pk.year)} y={y(pk.tot) - 9} textAnchor={x(pk.year) > iw - 40 ? 'end' : 'middle'} fontSize={11} fontWeight={700} fill={ink}>
                       {pk.year}: {usdAxis(pk.tot)}
                     </text>
                   </g>

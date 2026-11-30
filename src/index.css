@@ -373,6 +373,10 @@ svg text {
   justify-content: safe center; /* tall graphics start at the top instead of clipping */
   min-width: 0;
 }
+.scrolly-fit {
+  min-width: 0;
+  transform-origin: top center;
+}
 .scrolly-steps {
   padding: 35vh 0 45vh;
 }
@@ -421,7 +425,7 @@ svg text {
   .scrolly-graphic {
     top: var(--nav-h);
     height: auto;
-    max-height: 60vh;
+    max-height: 66vh;
     z-index: 3;
     background: var(--paper);
     padding: 0.5rem 0;
@@ -429,6 +433,25 @@ svg text {
     box-shadow: 0 8px 16px -12px rgba(20, 33, 61, 0.25);
     justify-content: flex-start;
     overflow: hidden;
+  }
+  @media (max-width: 640px) {
+    /* phones: leave room below for a whole step card */
+    .scrolly-graphic {
+      max-height: 58vh;
+    }
+  }
+  .scrolly-graphic.is-clipped::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 32px;
+    pointer-events: none;
+    background: linear-gradient(180deg, rgba(247, 245, 241, 0), var(--paper));
+  }
+  .dark .scrolly-graphic.is-clipped::after {
+    background: linear-gradient(180deg, rgba(11, 20, 38, 0), var(--night));
   }
   .dark .scrolly-graphic {
     background: var(--night);

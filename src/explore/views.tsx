@@ -104,7 +104,7 @@ export function ParentBars({
               <div className="bl-top">
                 <span className="bl-name">
                   {g != null && <span className="grade-dot" style={{ background: gradeColor[g] }} aria-label={`grade ${g}`} />}
-                  {parentName(p)}
+                  <span className="bl-name-t">{parentName(p)}</span>
                 </span>
                 <span className="bl-val">
                   {usdM(v.usd, 0)} <span className="muted" style={{ fontWeight: 400 }}>· {v.n}</span>

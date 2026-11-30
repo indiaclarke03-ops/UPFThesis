@@ -245,7 +245,7 @@ function Cumulative({ rows, from }: { rows: { y: number; total: number; caught: 
             </>
           )}
           {[2010, 2015, 2020, 2025].map((t) => (
-            <text key={t} x={x(t)} y={H - 5} fontSize={10} textAnchor="middle" fill="#5E6472">{t}</text>
+            <text key={t} x={x(t)} y={H - 5} fontSize={10} textAnchor={t === 2025 && width < 520 ? 'end' : 'middle'} fill="#5E6472">{t}</text>
           ))}
         </svg>
       )}

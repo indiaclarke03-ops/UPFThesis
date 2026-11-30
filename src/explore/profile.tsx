@@ -44,7 +44,7 @@ export function YearBars({
               return (
                 <g key={mk.label} transform={`translate(${cx},0)`}>
                   <line y1={-6 - i * 13} y2={ih} stroke={mk.color} strokeDasharray="3 3" />
-                  <text y={-10 - i * 13} x={4} fontSize={10.5} fontWeight={650} fill={mk.color}>
+                  <text y={-10 - i * 13} x={cx > iw - 90 ? -4 : 4} textAnchor={cx > iw - 90 ? 'end' : 'start'} fontSize={10.5} fontWeight={650} fill={mk.color}>
                     {mk.label}
                   </text>
                 </g>

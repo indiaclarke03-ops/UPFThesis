@@ -163,9 +163,16 @@ export function DidExplainer({ did, step, estimate, ci }: { did: DidData; step: 
                   <tspan x={left + (W - left - right) * 0.48}>No binding or voluntary</tspan>
                   <tspan x={left + (W - left - right) * 0.48} dy="1.25em">measure, 2010–2025</tspan>
                 </text>
-                <text x={left} y={H - 10} fontSize={11} fill={MUTED}>
-                  Left out: 28 bound before 2013, 12 adopters from 2020, 3 voluntary only.
-                </text>
+                {W < 520 ? (
+                  <text x={left} y={H - 24} fontSize={11} fill={MUTED}>
+                    <tspan x={left}>Left out: 28 bound before 2013,</tspan>
+                    <tspan x={left} dy="1.25em">12 adopters from 2020, 3 voluntary only.</tspan>
+                  </text>
+                ) : (
+                  <text x={left} y={H - 10} fontSize={11} fill={MUTED}>
+                    Left out: 28 bound before 2013, 12 adopters from 2020, 3 voluntary only.
+                  </text>
+                )}
               </m.g>
             )}
           </AnimatePresence>

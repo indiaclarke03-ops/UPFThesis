@@ -499,6 +499,16 @@
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.bars .bl-name-t {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bars .grade-dot {
+  flex: none;
 }
 .bars .bl-val {
   font-variant-numeric: tabular-nums;

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import scrollama from 'scrollama'
 
 /**
@@ -30,6 +30,46 @@ export function ScrollStory({
   const stepsRef = useRef<HTMLDivElement>(null)
   const [active, setActive] = useState(0)
   const [progress, setProgress] = useState(0)
+  const boxRef = useRef<HTMLDivElement>(null)
+  const fitRef = useRef<HTMLDivElement>(null)
+
+  // Phone/tablet: the sticky graphic has a capped height. Instead of clipping a
+  // tall chart (and cutting off its last rows or caption), scale it down to fit.
+  useLayoutEffect(() => {
+    const box = boxRef.current
+    const fit = fitRef.current
+    if (!box || !fit) return
+    const mq = window.matchMedia('(max-width: 900px)')
+    const apply = () => {
+      if (!mq.matches) {
+        box.classList.remove('is-clipped')
+        fit.style.transform = ''
+        fit.style.marginBottom = ''
+        return
+      }
+      const cs = getComputedStyle(box)
+      const cap = parseFloat(cs.maxHeight) - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)
+      const jumpEl = box.querySelector<HTMLElement>('.step-jump')
+      const jumpH = jumpEl ? jumpEl.offsetHeight + parseFloat(getComputedStyle(jumpEl).marginBottom) : 0
+      const natural = fit.offsetHeight
+      const avail = cap - jumpH
+      const k = natural > avail && avail > 0 ? Math.max(0.7, avail / natural) : 1
+      fit.style.transform = k < 1 ? `scale(${k})` : ''
+      fit.style.marginBottom = k < 1 ? `${-(natural * (1 - k))}px` : ''
+      // still taller than the cap at the smallest scale: fade the bottom edge instead of a hard cut
+      box.classList.toggle('is-clipped', natural * k > avail + 1)
+    }
+    apply()
+    const ro = new ResizeObserver(apply)
+    ro.observe(fit)
+    mq.addEventListener('change', apply)
+    window.addEventListener('resize', apply)
+    return () => {
+      ro.disconnect()
+      mq.removeEventListener('change', apply)
+      window.removeEventListener('resize', apply)
+    }
+  }, [])
 
   useEffect(() => {
     const el = stepsRef.current
@@ -67,7 +107,7 @@ export function ScrollStory({
 
   return (
     <div className={`scrolly ${side === 'right' ? 'graphic-right' : ''} ${dark ? 'dark' : ''}`} id={id}>
-      <div className="scrolly-graphic" aria-live="polite">
+      <div className="scrolly-graphic" aria-live="polite" ref={boxRef}>
         {stepLabels && stepLabels.length === steps.length && (
           <div className="step-jump" role="group" aria-label="Jump to view">
             {stepLabels.map((l, i) => (
@@ -78,7 +118,9 @@ export function ScrollStory({
             ))}
           </div>
         )}
-        {graphic(active, progress)}
+        <div className="scrolly-fit" ref={fitRef}>
+          {graphic(active, progress)}
+        </div>
       </div>
       <div className="scrolly-steps" ref={stepsRef}>
         {steps.map((s, i) => (

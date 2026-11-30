@@ -183,12 +183,15 @@ function Coverage({ data, year, domain, strength }: { data: SiteData; year: numb
             </g>
           ))}
           <rect x={x(2013)} width={x(2019) - x(2013)} y={mg.t} height={H - mg.t - mg.b} fill="#0F6E6E" opacity={0.06} />
-          <text x={(x(2013) + x(2019)) / 2} y={mg.t + 10} fontSize={9.5} textAnchor="middle" fill="#0F6E6E">test window 2013–19</text>
+          {/* the window label steps aside while the year readout passes through it */}
+          {(year < 2011 || year > 2021 || y(cur.b + cur.v) - 8 > mg.t + 24) && (
+            <text x={(x(2013) + x(2019)) / 2} y={mg.t + 10} fontSize={9.5} textAnchor="middle" fill="#0F6E6E">test window 2013–19</text>
+          )}
           <path d={areaV(series) ?? ''} fill="#9ED3CF" opacity={0.9} />
           <path d={areaB(series) ?? ''} fill="#0F6E6E" opacity={0.9} />
           <line x1={x(year)} x2={x(year)} y1={mg.t - 4} y2={H - mg.b} stroke="#14213D" strokeWidth={1.25} />
           <circle cx={x(year)} cy={y(cur.b + cur.v)} r={4} fill="#14213D" stroke="#fff" strokeWidth={1.5} />
-          <text x={x(year) + (x(year) > width - mg.r - 60 ? -8 : 8)} y={y(cur.b + cur.v) - 8} textAnchor={x(year) > width - mg.r - 60 ? 'end' : 'start'} fontSize={12} fontWeight={700} fill="#14213D">
+          <text x={x(year) + (x(year) > width - mg.r - 60 ? -8 : 8)} y={y(cur.b + cur.v) - 8} textAnchor={x(year) > width - mg.r - 60 ? 'end' : 'start'} fontSize={12} fontWeight={700} fill="#14213D" stroke="#FFFDF9" strokeWidth={3} paintOrder="stroke" strokeLinejoin="round">
             {cur.b + cur.v} in {year}
           </text>
           <text x={width - mg.r + 6} y={y(last.b + last.v)} dy="0.32em" fontSize={11} fontWeight={650} fill="#0F6E6E">
