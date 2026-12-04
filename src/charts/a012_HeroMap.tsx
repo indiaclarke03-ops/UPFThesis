@@ -6,7 +6,7 @@
  */
 import * as d3 from 'd3'
 import { motion as m } from 'framer-motion'
-import { useMemo } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Deal, SiteData } from '../lib/data'
 import { countryName, parentName } from '../lib/data'
 import { usdM } from '../lib/format'
@@ -32,19 +32,61 @@ const rand = (i: number) => {
 
 const SPAN = { type: 'MultiPoint', coordinates: [[-125, -40], [150, 70]] } as d3.GeoPermissibleObjects
 
-export function HeroMap({ data }: { data: SiteData }) {
+export interface HeroMapProps {
+  data: SiteData
+  /** deals to plot (default: every Tier 1 deal) */
+  deals?: Deal[]
+  /** money used to size each dot (default: core Tier 1, else supply-chain Tier 1) */
+  value?: (d: Deal) => number
+  /** dot fill (default: the copper gradient) */
+  fill?: (d: Deal) => string | null
+  /** makes dots clickable and keyboard-focusable */
+  onSelect?: (d: Deal) => void
+  selectedId?: string | null
+  /** wheel/pinch/drag zoom plus +/− buttons */
+  zoomable?: boolean
+  className?: string
+}
+
+const defaultValue = (d: Deal) => d.t1 || d.sc_t1 || 0
+
+export function HeroMap({ data, deals, value = defaultValue, fill, onSelect, selectedId, zoomable, className = 'a012-hero-map' }: HeroMapProps) {
   const world = useWorld()
   const reduce = useReducedMotion()
   const [ref, { width, height }] = useSize<HTMLDivElement>()
   const { tip, show, move, hide } = useTooltip()
+  const svgRef = useRef<SVGSVGElement>(null)
+  const zoomRef = useRef<d3.ZoomBehavior<SVGSVGElement, unknown> | null>(null)
+  const [zt, setZt] = useState<d3.ZoomTransform>(d3.zoomIdentity)
 
-  const t1 = useMemo(() => data.deals.filter((d) => d.tier1), [data.deals])
+  const t1 = useMemo(() => deals ?? data.deals.filter((d) => d.tier1), [deals, data.deals])
 
   const geo = useMemo(() => {
     if (!world || width === 0 || height === 0) return null
     const phone = width < 700
     const proj = d3.geoEqualEarth().rotate([-12, 0])
-    if (phone) {
+    if (zoomable) {
+      // explorer map: the whole inhabited world inside the frame; zoom and pan from there
+      proj.fitExtent(
+        [
+          [8, 8],
+          [width - 8, height - 8],
+        ],
+        SPAN,
+      )
+      if (phone) {
+        // tall, narrow frame: fill the height and let the reader drag sideways
+        const b = d3.geoPath(proj).bounds(SPAN)
+        const k = (height * 0.94) / (b[1][1] - b[0][1])
+        if (k > 1) {
+          proj.scale(proj.scale() * k)
+          const c = proj([30, 15]) as [number, number]
+          const b2 = d3.geoPath(proj).bounds(SPAN)
+          const [tx, ty] = proj.translate()
+          proj.translate([tx + width / 2 - c[0], ty + (height - (b2[0][1] + b2[1][1])) / 2])
+        }
+      }
+    } else if (phone) {
       // crop to where most of the money goes: Europe, MENA, South Asia
       proj.fitExtent(
         [
@@ -95,11 +137,11 @@ export function HeroMap({ data }: { data: SiteData }) {
       } else if (SMALL_COUNTRY_CENTROIDS[c.iso3]) p = proj(SMALL_COUNTRY_CENTROIDS[c.iso3]) as [number, number]
       if (p && Number.isFinite(p[0])) centroid.set(c.iso3, p)
     }
-    const maxUsd = d3.max(t1, (d) => d.t1 ?? 0) ?? 1
+    const maxUsd = d3.max(t1, value) || 1
     const scaleW = phone ? width * 1.6 : width
     const r = heroRadius(scaleW, maxUsd)
     const counts = new Map<string, number>()
-    const sorted = [...t1].sort((a, b) => (b.t1 ?? 0) - (a.t1 ?? 0))
+    const sorted = [...t1].sort((a, b) => value(b) - value(a))
     const top = new Set(sorted.slice(0, 6).map((d) => d.id))
     const dots = sorted.map((d, i) => {
       const key = d.iso3 ?? d.country ?? 'regional'
@@ -113,7 +155,7 @@ export function HeroMap({ data }: { data: SiteData }) {
         d,
         x: base[0] + Math.cos(ang) * rad,
         y: base[1] + Math.sin(ang) * rad,
-        r: r(Math.max(0.5, d.t1 ?? d.sc_t1 ?? 0)),
+        r: r(Math.max(0.5, value(d))),
         x0: base[0] + (rand(i) - 0.5) * width * 0.5,
         y0: base[1] - height * (0.25 + rand(i + 500) * 0.5),
         delay: 0.3 + rand(i + 1000) * 1.6,
@@ -122,8 +164,13 @@ export function HeroMap({ data }: { data: SiteData }) {
       }
     })
     const graticule = path(d3.geoGraticule10()) ?? ''
-    return { path, dots, graticule, fundedNums }
-  }, [world, width, height, data.countries, t1])
+    const sb = path.bounds(SPAN)
+    const extent: [[number, number], [number, number]] = [
+      [Math.min(0, sb[0][0] - 20), Math.min(0, sb[0][1] - 20)],
+      [Math.max(width, sb[1][0] + 20), Math.max(height, sb[1][1] + 20)],
+    ]
+    return { path, dots, graticule, fundedNums, extent }
+  }, [world, width, height, data.countries, t1, value, zoomable])
 
   const onDot = (e: React.PointerEvent, d: Deal) => {
     show(
@@ -138,7 +185,7 @@ export function HeroMap({ data }: { data: SiteData }) {
           <span>
             {d.lender}, {d.year}
           </span>
-          <span>{usdM(d.t1 || d.sc_t1)}</span>
+          <span>{usdM(value(d))}</span>
         </div>
         <div className="tt-row">
           <span>Where</span>
@@ -148,15 +195,39 @@ export function HeroMap({ data }: { data: SiteData }) {
     )
   }
 
+  useEffect(() => {
+    const svg = svgRef.current
+    if (!zoomable || !svg) return
+    const z = d3
+      .zoom<SVGSVGElement, unknown>()
+      .scaleExtent([1, 12])
+      .translateExtent(geo?.extent ?? [
+        [0, 0],
+        [width, height],
+      ])
+      // plain wheel scrolls the page; ctrl/⌘ + wheel (and trackpad pinch) zooms
+      .filter((e: Event) => (e.type === 'wheel' ? (e as WheelEvent).ctrlKey || (e as WheelEvent).metaKey : !(e as MouseEvent).button))
+      .on('zoom', (e) => setZt(e.transform))
+    zoomRef.current = z
+    d3.select(svg).call(z).on('dblclick.zoom', null)
+    return () => {
+      d3.select(svg).on('.zoom', null)
+    }
+  }, [zoomable, width, height, geo])
+  const zoomBy = (k: number) => svgRef.current && zoomRef.current && d3.select(svgRef.current).transition().duration(350).call(zoomRef.current.scaleBy, k)
+  const zoomReset = () => svgRef.current && zoomRef.current && d3.select(svgRef.current).transition().duration(450).call(zoomRef.current.transform, d3.zoomIdentity)
+  // keep dots readable when zoomed: they grow more slowly than the map
+  const rk = 1 / Math.sqrt(zt.k)
+
   const settle = (p: { x: number; y: number; x0: number; y0: number; delay: number }, opacity: number) =>
     reduce
       ? { initial: { cx: p.x, cy: p.y, opacity }, transition: { duration: 0 } }
       : { initial: { cx: p.x0, cy: p.y0, opacity: 0 }, transition: { duration: 2.4, delay: p.delay, ease: [0.16, 1, 0.3, 1] as const } }
 
   return (
-    <div ref={ref} className="a012-hero-map" aria-hidden="true">
+    <div ref={ref} className={className} aria-hidden={onSelect ? undefined : true}>
       {geo && world && (
-        <svg width={width} height={height}>
+        <svg ref={svgRef} width={width} height={height} style={zoomable ? { cursor: zt.k > 1 ? 'grab' : undefined, touchAction: 'pan-y' } : undefined} role={onSelect ? 'group' : undefined} aria-label={onSelect ? `Map of ${t1.length} deals` : undefined}>
           <defs>
             <filter id="a012-glow" x="-100%" y="-100%" width="300%" height="300%">
               <feGaussianBlur stdDeviation="6" />
@@ -167,6 +238,7 @@ export function HeroMap({ data }: { data: SiteData }) {
               <stop offset="100%" stopColor="#A9501F" />
             </radialGradient>
           </defs>
+          <g transform={zt.toString()}>
           <m.g initial={{ opacity: reduce ? 1 : 0 }} animate={{ opacity: 1 }} transition={{ duration: 1.4 }}>
             <path d={geo.graticule} fill="none" stroke="#18264A" strokeWidth={0.5} />
             {world.countries.map((f) => {
@@ -177,22 +249,23 @@ export function HeroMap({ data }: { data: SiteData }) {
                   d={geo.path(f as never) ?? ''}
                   fill={fundedC ? '#23375F' : '#17253F'}
                   stroke={fundedC ? '#3C5486' : '#253759'}
-                  strokeWidth={fundedC ? 0.8 : 0.5}
+                  strokeWidth={(fundedC ? 0.8 : 0.5) / zt.k}
                 />
               )
             })}
           </m.g>
           {/* soft halo under the dots */}
-          <g filter="url(#a012-glow)" opacity={0.6} style={{ pointerEvents: 'none' }}>
+          <g filter="url(#a012-glow)" opacity={fill ? 0 : 0.6} style={{ pointerEvents: 'none' }}>
             {geo.dots
               .filter((p) => !p.regional)
               .map((p) => {
                 const s = settle(p, 1)
-                return <m.circle key={'h' + p.d.id} r={p.r * 1.2} fill="#E07A3C" initial={s.initial} animate={{ cx: p.x, cy: p.y, opacity: 1 }} transition={s.transition} />
+                return <m.circle key={'h' + p.d.id} r={p.r * 1.2 * rk} fill="#E07A3C" initial={s.initial} animate={{ cx: p.x, cy: p.y, opacity: 1 }} transition={s.transition} />
               })}
           </g>
           {/* pulse rings on the six largest deals */}
           {!reduce &&
+            !onSelect &&
             geo.dots
               .filter((p) => p.top && !p.regional)
               .map((p, i) => (
@@ -200,7 +273,7 @@ export function HeroMap({ data }: { data: SiteData }) {
                   key={'p' + p.d.id}
                   cx={p.x}
                   cy={p.y}
-                  r={p.r}
+                  r={p.r * rk}
                   className="a012-pulse"
                   style={{ animationDelay: `${4 + i * 0.7}s`, transformOrigin: `${p.x}px ${p.y}px` }}
                 />
@@ -208,27 +281,67 @@ export function HeroMap({ data }: { data: SiteData }) {
           <g>
             {geo.dots.map((p) => {
               const s = settle(p, 0.96)
+              const own = fill?.(p.d)
+              const on = selectedId === p.d.id
               return (
                 <m.circle
                   key={p.d.id}
                   initial={s.initial}
-                  animate={{ cx: p.x, cy: p.y, opacity: 0.96 }}
+                  animate={{ cx: p.x, cy: p.y, opacity: selectedId && !on ? 0.55 : 0.96 }}
                   transition={s.transition}
-                  r={p.r}
-                  fill={p.regional ? 'rgba(233,180,143,0.08)' : 'url(#a012-dotfill)'}
-                  stroke={p.regional ? '#F0C7A6' : 'rgba(11,20,38,0.55)'}
-                  strokeWidth={p.regional ? 1.6 : 0.6}
-                  strokeDasharray={p.regional ? '3 2.5' : undefined}
+                  r={p.r * rk}
+                  fill={p.regional ? (own ? own + '33' : 'rgba(233,180,143,0.08)') : (own ?? 'url(#a012-dotfill)')}
+                  stroke={p.regional ? (own ?? '#F0C7A6') : 'rgba(11,20,38,0.55)'}
+                  strokeWidth={(p.regional ? 1.6 : 0.6) / zt.k}
+                  strokeDasharray={p.regional ? `${3 / zt.k} ${2.5 / zt.k}` : undefined}
                   style={{ pointerEvents: 'auto', cursor: 'pointer' }}
                   onPointerEnter={(e) => onDot(e, p.d)}
                   onPointerDown={(e) => onDot(e, p.d)}
                   onPointerMove={move}
                   onPointerLeave={hide}
+                  {...(onSelect
+                    ? {
+                        tabIndex: 0,
+                        role: 'button',
+                        'aria-label': `${p.d.company}, ${p.d.lender} ${p.d.year}, ${usdM(value(p.d))}`,
+                        'aria-pressed': on,
+                        onClick: () => {
+                          hide()
+                          onSelect(p.d)
+                        },
+                        onKeyDown: (e: React.KeyboardEvent) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault()
+                            onSelect(p.d)
+                          }
+                        },
+                      }
+                    : {})}
                 />
               )
             })}
           </g>
+          {/* ring around the selected deal */}
+          {geo.dots
+            .filter((p) => p.d.id === selectedId)
+            .map((p) => (
+              <circle key="sel" cx={p.x} cy={p.y} r={p.r * rk + 4 / zt.k} fill="none" stroke="#fff" strokeWidth={2 / zt.k} style={{ pointerEvents: 'none' }} />
+            ))}
+          </g>
         </svg>
+      )}
+      {zoomable && geo && (
+        <div className="dm-zoom" role="group" aria-label="Map zoom">
+          <button type="button" onClick={() => zoomBy(1.8)} aria-label="Zoom in">
+            +
+          </button>
+          <button type="button" onClick={() => zoomBy(1 / 1.8)} aria-label="Zoom out" disabled={zt.k <= 1.01}>
+            −
+          </button>
+          <button type="button" onClick={zoomReset} aria-label="Reset zoom" disabled={zt.k <= 1.01}>
+            ⟲
+          </button>
+        </div>
       )}
       <Tooltip tip={tip} />
     </div>

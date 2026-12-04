@@ -18,6 +18,7 @@ import type { BankQ } from './askBank'
 import { searchQuestions } from './askMatch'
 import { AskSearch } from './AskSearch'
 import { DealDrawer } from './DealDrawer'
+import { DealMap } from './DealMap'
 import { DealTable, toCSV } from './DealTable'
 import { FilterBar } from './FilterBar'
 import { MapView } from './MapView'
@@ -263,6 +264,8 @@ export default function Explore() {
         Commitments, not disbursements. US$ millions at 2024 prices. Grade 0 means no evidence was found, not that a group did not obstruct regulation.{' '}
         <Link to="/methods">Methods &amp; data</Link> · <Link to="/">Back to the story</Link>
       </p>
+
+      <DealMap data={data} deals={deals} scope={f.scope} />
 
       <DealDrawer data={data} deal={sel} onClose={() => setSel(null)} />
       {toast && (

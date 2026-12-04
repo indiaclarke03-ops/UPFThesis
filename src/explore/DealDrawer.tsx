@@ -45,7 +45,7 @@ export function DealDrawer({ data, deal, onClose }: { data: SiteData; deal: Deal
   )
 }
 
-function DealCard({ data, d }: { data: SiteData; d: Deal }) {
+export function DealCard({ data, d }: { data: SiteData; d: Deal }) {
   const firm = d.parent ? data.firmByParent.get(d.parent) : undefined
   const c = d.iso3 ? data.countryByIso.get(d.iso3) : undefined
   const inForce = d.iso3 && d.year != null ? data.regulation.filter((e) => e.iso3 === d.iso3 && e.year != null && e.year <= d.year! && (e.end == null || e.end >= d.year!) && !e.strength.includes('future') && !e.strength.includes('not implemented')) : []

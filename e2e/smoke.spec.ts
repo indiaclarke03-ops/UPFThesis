@@ -70,3 +70,17 @@ test('read-all shows every act in order', async ({ page }) => {
   await page.getByRole('button', { name: /read the whole story/i }).click()
   for (const n of [1, 2, 3, 4, 5, 6, 7]) await expect(page.locator(`#act-${n}`)).toBeAttached()
 })
+
+test('explorer map: clicking a deal opens its details', async ({ page }) => {
+  await page.goto('#/explore')
+  await page.waitForLoadState('networkidle')
+  await page.locator('.dm').scrollIntoViewIfNeeded()
+  const dots = page.locator('.dm-map circle[role=button]')
+  await expect(dots).toHaveCount(153)
+  await expect(page.locator('.dm-head')).toContainText('US$6,432.6m')
+  await dots.first().focus()
+  await page.keyboard.press('Enter')
+  await expect(page.locator('.dm-panel')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.dm-panel')).toHaveCount(0)
+})
