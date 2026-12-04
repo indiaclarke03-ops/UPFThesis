@@ -19,7 +19,7 @@ export interface AskResult {
 
 export type AskHandler = (q: string, data: SiteData) => AskResult
 
-export const ASK_GROUPS = ['Money & lenders', 'Over time', 'Countries & regulation', 'Firms & conflict of interest', 'Visibility & screening'] as const
+export const ASK_GROUPS = ['Money & lenders', 'Over time', 'Countries & regulation', 'Firms & conflict of interest', 'Visibility & screening', 'About the research'] as const
 export type AskGroup = (typeof ASK_GROUPS)[number]
 
 export interface AskQuestion {

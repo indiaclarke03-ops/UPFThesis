@@ -13,8 +13,10 @@ import { DEFAULT_FILTERS, filterDeals, filtersToParams, kpis, paramsToFilters, t
 import { useData, type Deal } from '../lib/data'
 import { useReducedMotion } from '../lib/hooks'
 import type { Lender } from '../lib/tokens'
-import { QUESTIONS, type AskResult } from './ask'
-import { AskMenu } from './AskMenu'
+import type { AskResult } from './ask'
+import type { BankQ } from './askBank'
+import { searchQuestions } from './askMatch'
+import { AskSearch } from './AskSearch'
 import { DealDrawer } from './DealDrawer'
 import { DealTable, toCSV } from './DealTable'
 import { FilterBar } from './FilterBar'
@@ -30,21 +32,22 @@ export default function Explore() {
   const f = useMemo(() => paramsToFilters(params), [params])
   const [sel, setSel] = useState<Deal | null>(null)
   const [perCapita, setPerCapita] = useState(false)
-  const [askId, setAskId] = useState<string | null>(null)
+  const [askQ, setAskQ] = useState<BankQ | null>(null)
+  const [askText, setAskText] = useState('')
   const [answer, setAnswer] = useState<AskResult | null>(null)
   const [toast, setToast] = useState<string | null>(null)
 
   const onChange = useCallback(
     (patch: Partial<Filters>) => {
       setParams((p) => filtersToParams({ ...paramsToFilters(p), ...patch }), { replace: true })
-      setAskId(null)
+      setAskQ(null)
       setAnswer(null)
     },
     [setParams],
   )
   const reset = useCallback(() => {
     setParams(new URLSearchParams(), { replace: true })
-    setAskId(null)
+    setAskQ(null)
     setAnswer(null)
   }, [setParams])
 
@@ -84,17 +87,15 @@ export default function Explore() {
       </div>
     )
 
-  const runAsk = (id: string) => {
-    if (askId === id) {
-      reset()
-      return
-    }
-    const q = QUESTIONS.find((x) => x.id === id)!
+  const runAsk = (q: BankQ, typed: string) => {
     const r = q.run(data)
     setParams(filtersToParams({ ...DEFAULT_FILTERS, ...r.filters }), { replace: true })
-    setAskId(id)
+    setAskQ(q)
+    setAskText(typed)
     setAnswer(r)
   }
+  // other close questions for the same typed words ("Not what you meant?")
+  const others = askQ && askText.trim().length >= 2 ? searchQuestions(askText, data, 4).filter((m) => m.q.id !== askQ.id).slice(0, 3) : []
 
   const shareUrl = `${window.location.origin}${window.location.pathname}#${location.pathname}${location.search}`
   const copy = (text: string, ok: string) =>
@@ -153,11 +154,11 @@ export default function Explore() {
       </div>
 
       <section className="ask" aria-label="Ask the data">
-        <AskMenu activeId={askId} onPick={runAsk} onClear={reset} />
+        <AskSearch data={data} active={askQ} onPick={runAsk} onClear={reset} />
         <AnimatePresence mode="wait">
-          {answer && (
+          {answer && askQ && (
             <m.div
-              key={askId}
+              key={askQ.id}
               className="ask-answer"
               initial={{ opacity: 0, y: reduce ? 0 : 6 }}
               animate={{ opacity: 1, y: 0 }}
@@ -165,7 +166,23 @@ export default function Explore() {
               transition={{ duration: 0.4 }}
               role="status"
             >
-              <span>{answer.answer}</span>
+              <div>
+                <div className="ask-answer-q">
+                  {askText && askText.trim().toLowerCase() !== askQ.q.toLowerCase() ? 'Closest question: ' : ''}
+                  <strong>{askQ.q}</strong>
+                </div>
+                <span>{answer.answer}</span>
+                {others.length > 0 && (
+                  <div className="ask-others">
+                    <span>Not what you meant?</span>
+                    {others.map((o) => (
+                      <button key={o.q.id} type="button" className="ask-chip" onClick={() => runAsk(o.q, askText)}>
+                        {o.q.q}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
             </m.div>
           )}
         </AnimatePresence>
