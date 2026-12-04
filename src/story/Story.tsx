@@ -4,6 +4,7 @@ import { Skeleton } from '../components/ui'
 import { useData, type SiteData } from '../lib/data'
 import Act0Hero from './Act0Hero'
 import { jumpToAct, Summary } from './a012_Summary'
+import { FollowSection } from './FollowSection'
 import { ChapterEnd, ChapterHead, LoopHub, partById, partOfAct, ZoomDock, type PartId } from './LoopHub'
 
 // Acts 1–7 are split into their own chunks and mounted as the reader approaches,
@@ -138,6 +139,7 @@ export default function Story() {
       <Act0Hero data={data} />
       <Summary data={data} />
       {part ? <ChapterHead data={data} id={part} onOut={out} onGo={open} /> : <LoopHub data={data} from={from} onOpen={open} onReadAll={readAll} />}
+      {!part && <FollowSection data={data} />}
       {acts.map((a, i) => (
         <LazyAct key={(part ?? 'all') + a.id} id={a.id} C={a.C} data={data} eager={!!part || (warm && i < 1)} />
       ))}
