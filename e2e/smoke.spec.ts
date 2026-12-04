@@ -40,3 +40,33 @@ test('story reflects the final thesis', async ({ page }) => {
   expect(text).toContain('Public Money, Corporate Power, and the Ultra-Processed Food Transition')
   expect(text).not.toMatch(/\bHypothesis \d|κ /)
 })
+
+test('loop hub zooms into a part and back out', async ({ page }) => {
+  await page.goto('#/')
+  await page.waitForLoadState('networkidle')
+  await expect(page.locator('#loop')).toBeVisible()
+  await expect(page.locator('section.act')).toHaveCount(0)
+  await page.locator('.hub-node', { hasText: 'Governments regulate' }).click()
+  await expect(page.locator('#chap-title')).toHaveText('Governments regulate')
+  await expect(page.locator('#act-4')).toBeVisible()
+  await page.locator('.chap-end').getByRole('button', { name: /Next/ }).click()
+  await expect(page.locator('#chap-title')).toHaveText('Industry pushes back')
+  await expect(page.locator('#act-5')).toBeAttached()
+  await page.locator('.hub-dock').click()
+  await expect(page.locator('#loop')).toBeVisible()
+  await expect(page.locator('section.act')).toHaveCount(0)
+})
+
+test('deep links open the chapter holding the act', async ({ page }) => {
+  await page.goto('#/#act-3')
+  await page.waitForLoadState('networkidle')
+  await expect(page.locator('#chap-title')).toHaveText('Lending continues')
+  await expect(page.locator('#act-3')).toBeAttached()
+})
+
+test('read-all shows every act in order', async ({ page }) => {
+  await page.goto('#/')
+  await page.waitForLoadState('networkidle')
+  await page.getByRole('button', { name: /read the whole story/i }).click()
+  for (const n of [1, 2, 3, 4, 5, 6, 7]) await expect(page.locator(`#act-${n}`)).toBeAttached()
+})

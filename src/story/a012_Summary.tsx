@@ -50,7 +50,7 @@ export function Summary({ data }: { data: SiteData }) {
     },
   ]
   return (
-    <section className="a012-sum" aria-labelledby="a012-sum-title">
+    <section className="a012-sum" id="findings" aria-labelledby="a012-sum-title">
       <div className="a012-sum-inner">
         <h2 id="a012-sum-title" className="a012-sum-title">
           <span className="a012-sum-kicker">In 60 seconds</span>
@@ -91,7 +91,7 @@ export function jumpToAct(id: string) {
   window.dispatchEvent(new CustomEvent('act-jump', { detail: id }))
   const ids = Array.from({ length: Number(id.split('-')[1]) }, (_, i) => `act-${i + 1}`)
   const t0 = performance.now()
-  const ready = () => ids.every((x) => document.getElementById(x)?.getAttribute('aria-busy') !== 'true')
+  const ready = () => !!document.getElementById(id) && ids.every((x) => document.getElementById(x)?.getAttribute('aria-busy') !== 'true')
   const go = () => {
     if (!ready() && performance.now() - t0 < 4000) return void setTimeout(go, 60)
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })

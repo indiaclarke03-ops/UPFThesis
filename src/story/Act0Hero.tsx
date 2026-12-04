@@ -82,11 +82,11 @@ export default function Act0Hero({ data }: { data: SiteData }) {
         <HeroKey data={data} />
         <div className="a012-hero-actions">
           <a
-            href="#act-1"
+            href="#findings"
             className="btn primary a012-hero-btn"
             onClick={(e) => {
               e.preventDefault()
-              document.getElementById('act-1')?.scrollIntoView({ behavior: 'smooth' })
+              document.getElementById('findings')?.scrollIntoView({ behavior: 'smooth' })
             }}
           >
             Read the story <span aria-hidden="true">↓</span>

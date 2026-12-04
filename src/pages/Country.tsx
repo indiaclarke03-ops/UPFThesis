@@ -75,8 +75,7 @@ export default function Country() {
   const share = c.t1 / data.results.computed.t1_core_usd_m
 
   const goSwimlane = () => {
-    nav('/')
-    setTimeout(() => document.getElementById('act-4')?.scrollIntoView({ behavior: 'smooth' }), 400)
+    nav({ pathname: '/', hash: '#act-4' })
   }
 
   return (
