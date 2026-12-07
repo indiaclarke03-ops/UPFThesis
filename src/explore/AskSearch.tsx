@@ -8,8 +8,6 @@ import type { SiteData } from '../lib/data'
 import { buildBank, type BankQ } from './askBank'
 import { CONFIDENT, searchQuestions } from './askMatch'
 
-const EXAMPLES = ['How much went to Mexico?', 'Which lender gave the most?', 'Did Nestlé lobby against health rules?', 'Did regulation work?', 'How much did the EBRD lend in 2019?', 'What is ultra-processed food?']
-
 export function AskSearch({ data, active, onPick, onClear }: { data: SiteData; active: BankQ | null; onPick: (q: BankQ, typed: string) => void; onClear: () => void }) {
   const [text, setText] = useState('')
   const [open, setOpen] = useState(false)
@@ -50,7 +48,7 @@ export function AskSearch({ data, active, onPick, onClear }: { data: SiteData; a
             className="asks-input"
             type="search"
             autoComplete="off"
-            placeholder="Type a question, e.g. How much went to Turkey?"
+            placeholder={`Ask any question, e.g. How much went to Turkey? (${total.toLocaleString('en-US')} questions in the bank)`}
             value={text}
             role="combobox"
             aria-expanded={open && matches.length > 0}
@@ -116,26 +114,6 @@ export function AskSearch({ data, active, onPick, onClear }: { data: SiteData; a
           )}
         </div>
       </form>
-      {!active && (
-        <div className="asks-ex">
-          <span className="asks-ex-l">Try:</span>
-          {EXAMPLES.map((x) => (
-            <button
-              key={x}
-              type="button"
-              className="ask-chip"
-              onClick={() => {
-                setText(x)
-                const m = searchQuestions(x, data, 1)[0]
-                if (m) onPick(m.q, x)
-              }}
-            >
-              {x}
-            </button>
-          ))}
-          <span className="asks-ex-n">{total.toLocaleString('en-US')} questions in the bank, matched on your words.</span>
-        </div>
-      )}
     </div>
   )
 }

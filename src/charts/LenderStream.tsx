@@ -106,6 +106,17 @@ export function LenderStream({ deals, mode = 'periods', highlight = null, showCc
           for (const p of s) if (p[1] - p[0] > best[1] - best[0]) best = p
           return { key: s.key as Lender, x: x(best.data.year), y: y((best[0] + best[1]) / 2), thick: best[1] - best[0] }
         })
+          // only lenders with money in this view get a label
+          .filter((l) => l.thick > 0)
+  // end labels sit beside the 2025 edge; spread them at least 14px apart so none overlap
+  const endY = new Map<string, number>()
+  {
+    const want = labels.map((l) => ({ key: l.key, y: y(lastMid(series, l.key)) })).sort((a, b) => a.y - b.y)
+    for (let i = 1; i < want.length; i++) if (want[i].y - want[i - 1].y < 14) want[i].y = want[i - 1].y + 14
+    const over = want.length ? want[want.length - 1].y - ih : 0
+    if (over > 0) for (const w of want) w.y -= over
+    for (const w of want) endY.set(w.key, w.y)
+  }
 
   return (
     <div ref={ref} style={{ width: '100%', position: 'relative' }}>
@@ -154,8 +165,8 @@ export function LenderStream({ deals, mode = 'periods', highlight = null, showCc
             {labels.map((l) =>
               width >= 560 ? (
                 <g key={l.key} opacity={highlight && highlight !== l.key ? 0.35 : 1}>
-                  <line x1={iw + 4} x2={iw + 12} y1={y(lastMid(series, l.key))} y2={y(lastMid(series, l.key))} stroke={lenderColor[l.key]} />
-                  <text x={iw + 16} y={y(lastMid(series, l.key))} dy="0.32em" fontSize={12} fontWeight={650} fill={dark ? lenderColorOnDark[l.key] : lenderText[l.key]}>
+                  <line x1={iw + 4} x2={iw + 12} y1={y(lastMid(series, l.key))} y2={endY.get(l.key)} stroke={lenderColor[l.key]} />
+                  <text x={iw + 16} y={endY.get(l.key)} dy="0.32em" fontSize={12} fontWeight={650} fill={dark ? lenderColorOnDark[l.key] : lenderText[l.key]}>
                     {l.key}
                   </text>
                 </g>

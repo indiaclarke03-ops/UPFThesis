@@ -84,3 +84,17 @@ test('explorer map: clicking a deal opens its details', async ({ page }) => {
   await page.keyboard.press('Escape')
   await expect(page.locator('.dm-panel')).toHaveCount(0)
 })
+
+test('explorer: asking shows the answer and its chart on the first screen', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto('#/explore')
+  await page.waitForLoadState('networkidle')
+  await expect(page.locator('.asks-ex')).toHaveCount(0)
+  await page.locator('.asks-input').fill('how much did the ebrd lend in 2019')
+  await page.locator('.asks-input').press('Enter')
+  await expect(page.locator('.board-answer')).toContainText('EBRD')
+  await expect(page.locator('.board-tab[aria-selected=true]')).toHaveText('Over time')
+  const bottom = await page.evaluate(() => document.querySelector('.board')!.getBoundingClientRect().bottom)
+  expect(bottom).toBeLessThanOrEqual(720)
+  expect(await page.evaluate(() => scrollY)).toBe(0)
+})
