@@ -1,6 +1,9 @@
 # Funding What We Regulate: interactive data story
 
-An interactive companion to India Clarke's MS thesis, *Public Money, Corporate Power, and the Ultra-Processed Food Transition* (Center for Global Affairs, New York University, December 2026; advisor Professor John V. Kane). The site reflects the final thesis (Draft 7, 29 Nov 2026). It has three parts:
+- **Live site:** https://indiaclarke03-ops.github.io/UPFThesis/
+- **Read the thesis:** [Clarke_NYUCGA_Thesis-Final.pdf](thesis/Clarke_NYUCGA_Thesis-Final.pdf)
+
+An interactive companion to India Clarke's MS thesis, *Public Money, Corporate Power, and the Ultra-Processed Food Transition* (Center for Global Affairs, New York University, December 2026; advisor Professor John V. Kane). The site reflects the final thesis (December 2026). It has three parts:
 
 - **Story** (`/`): an eight-act scrollytelling piece answering the thesis's four questions (Parts IV–VII), with the Turkey and Mexico case studies and the conclusion.
 - **Explorer** (`/explore`): every food-manufacturing deal, with linked views, a URL-encoded filter bar, CSV download and "cite this view".
