@@ -155,18 +155,7 @@ export function FollowTheMoney({ deals, firmByParent, height: hProp }: FollowThe
   // a selected node that no longer exists (filters changed) is ignored
   const validSel = selected && data.nodes.some((n) => n.id === selected) ? selected : null
   const active = hover ?? validSel
-  const sel = useMemo(() => {
-    if (!active) return null
-    const rows = data.rows.filter((r) => inRow(r, active))
-    const perLink = new Map<string, number>()
-    for (const r of rows) for (const k of r.links) if (k) perLink.set(k, (perLink.get(k) ?? 0) + r.v)
-    const tot = d3.sum(rows, (r) => r.v)
-    const coi = d3.sum(rows.filter((r) => r.grade >= 2), (r) => r.v)
-    const coiNoY = d3.sum(rows.filter((r) => r.grade >= 2 && r.d.parent !== SENS), (r) => r.v)
-    const topParent = d3.greatest(d3.rollups(rows, (v) => d3.sum(v, (r) => r.v), (r) => r.d.parent ?? '—'), (e) => e[1])
-    const topInc = d3.greatest(d3.rollups(rows, (v) => d3.sum(v, (r) => r.v), (r) => r.d.income ?? 'Regional'), (e) => e[1])
-    return { rows, perLink, tot, coi, coiNoY, topParent, topInc, hasY: rows.some((r) => r.d.parent === SENS) }
-  }, [active, data])
+  const sel = useMemo(() => stats(data, active), [active, data])
 
   if (data.links.length === 0)
     return (
@@ -182,8 +171,8 @@ export function FollowTheMoney({ deals, firmByParent, height: hProp }: FollowThe
   const coiText = (coi: number, noY: number, tot: number, hasY: boolean) =>
     `${pct(coi / tot)} went to groups graded 2–3${hasY ? ` (${pct(noY / tot)} if Coca-Cola bottlers are graded on their own)` : ''}`
 
-  const summary = sel
-    ? `${nodeLabel(active)}: ${usdM(sel.tot)}, ${pct(sel.tot / data.total)} of the money shown. ${coiText(sel.coi, sel.coiNoY, sel.tot, sel.hasY)}.${
+  const summaryFor = (id: string | null, sel: ReturnType<typeof stats>) => sel
+    ? `${nodeLabel(id)}: ${usdM(sel.tot)}, ${pct(sel.tot / data.total)} of the money shown. ${coiText(sel.coi, sel.coiNoY, sel.tot, sel.hasY)}.${
         sel.topParent && !active?.startsWith('P:') ? ` Largest recipient: ${parentName(sel.topParent[0])} (${usdM(sel.topParent[1], 0)}).` : ''
       }${
         sel.topInc && !active?.startsWith('I:') && !narrow
@@ -191,6 +180,10 @@ export function FollowTheMoney({ deals, firmByParent, height: hProp }: FollowThe
           : ''
       }`
     : `${usdM(data.total)} of core Tier 1 money. ${coiText(allCoi, allCoiNoY, data.total, anyY)}. Hover or tap any block to follow its money.`
+  const summary = summaryFor(active, sel)
+  // Every sentence a hover can produce, stacked invisibly in the same cell, so the box
+  // keeps the height of the longest one and the chart below never jumps.
+  const allSummaries = [null, ...data.nodes.map((n) => n.id)].map((id) => summaryFor(id, id === active ? sel : stats(data, id)))
 
   const HEAD: Record<Layer, string> = { L: 'Lender', I: 'Income at approval', P: 'Parent group', G: 'COI grade' }
   const heads = layers.map((l) => HEAD[l])
@@ -251,10 +244,15 @@ export function FollowTheMoney({ deals, firmByParent, height: hProp }: FollowThe
           border: '1px solid var(--rule)',
           borderLeft: `3px solid ${sel ? '#B05A2B' : 'var(--rule)'}`,
           borderRadius: 6,
-          minHeight: narrow ? 62 : 42,
+          display: 'grid',
         }}
       >
-        {summary}
+        {allSummaries.map((t, i) => (
+          <span key={i} aria-hidden="true" style={{ gridArea: '1 / 1', visibility: 'hidden' }}>
+            {t}
+          </span>
+        ))}
+        <span style={{ gridArea: '1 / 1' }}>{summary}</span>
       </p>
       {graph && (
         <svg
@@ -418,4 +416,18 @@ export function FollowTheMoney({ deals, firmByParent, height: hProp }: FollowThe
       <Tooltip tip={tip} />
     </div>
   )
+}
+
+/** Money behind one node (or lender): rows, per-link money and the summary figures. */
+function stats(data: ReturnType<typeof build>, active: string | null) {
+  if (!active) return null
+  const rows = data.rows.filter((r) => inRow(r, active))
+  const perLink = new Map<string, number>()
+  for (const r of rows) for (const k of r.links) if (k) perLink.set(k, (perLink.get(k) ?? 0) + r.v)
+  const tot = d3.sum(rows, (r) => r.v)
+  const coi = d3.sum(rows.filter((r) => r.grade >= 2), (r) => r.v)
+  const coiNoY = d3.sum(rows.filter((r) => r.grade >= 2 && r.d.parent !== SENS), (r) => r.v)
+  const topParent = d3.greatest(d3.rollups(rows, (v) => d3.sum(v, (r) => r.v), (r) => r.d.parent ?? '—'), (e) => e[1])
+  const topInc = d3.greatest(d3.rollups(rows, (v) => d3.sum(v, (r) => r.v), (r) => r.d.income ?? 'Regional'), (e) => e[1])
+  return { rows, perLink, tot, coi, coiNoY, topParent, topInc, hasY: rows.some((r) => r.d.parent === SENS) }
 }

@@ -73,7 +73,7 @@ export default function Act0Hero({ data }: { data: SiteData }) {
         <h1 id="act-0-title" className="a012-hero-h1">
           <span className="a012-hero-atleast">at least</span>
           <span className="a012-hero-number">
-            <CountUp value={c.t1_core_usd_m / 1000} format={(v) => `US$${v.toFixed(2)}bn`} duration={2.2} />
+            <CountUp value={c.t1_core_usd_m / 1000} format={(v) => `US$${v.toFixed(2)}bn`} duration={2.2} steady />
             <Info id="t1_total" light />
           </span>
         </h1>

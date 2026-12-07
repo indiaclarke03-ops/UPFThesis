@@ -12,11 +12,14 @@ export function CountUp({
   format,
   duration = 1.6,
   start = true,
+  steady = false,
 }: {
   value: number
   format: (v: number) => string
   duration?: number
   start?: boolean
+  /** hold the final value's width and count left-aligned inside it, so centred text does not jiggle */
+  steady?: boolean
 }) {
   const reduce = useReducedMotion()
   const [ref, seen] = useInView<HTMLSpanElement>(0.4)
@@ -41,9 +44,18 @@ export function CountUp({
     return () => cancelAnimationFrame(raf)
   }, [seen, start, value, duration, reduce])
   return (
-    <span ref={ref} className="num">
+    <span ref={ref} className="num" style={steady ? { position: 'relative', display: 'inline-block', fontVariantNumeric: 'tabular-nums' } : undefined}>
       <span className="sr-only">{format(value)}</span>
-      <span aria-hidden="true">{format(v)}</span>
+      {/* steady: the final value sets the width; the counting digits are pinned to its left edge
+          and never resize the box, so centred text around it stays still */}
+      {steady && (
+        <span aria-hidden="true" style={{ visibility: 'hidden' }}>
+          {format(value)}
+        </span>
+      )}
+      <span aria-hidden="true" style={steady ? { position: 'absolute', left: 0, top: 0, whiteSpace: 'nowrap' } : undefined}>
+        {format(v)}
+      </span>
     </span>
   )
 }
