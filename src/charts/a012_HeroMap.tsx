@@ -49,6 +49,7 @@ export interface HeroMapProps {
 }
 
 const defaultValue = (d: Deal) => d.t1 || d.sc_t1 || 0
+const shadeId = (c: string) => 'a012-dot-' + c.replace(/[^a-zA-Z0-9]/g, '')
 
 export function HeroMap({ data, deals, value = defaultValue, fill, onSelect, selectedId, zoomable, className = 'a012-hero-map' }: HeroMapProps) {
   const world = useWorld()
@@ -224,6 +225,12 @@ export function HeroMap({ data, deals, value = defaultValue, fill, onSelect, sel
       ? { initial: { cx: p.x, cy: p.y, opacity }, transition: { duration: 0 } }
       : { initial: { cx: p.x0, cy: p.y0, opacity: 0 }, transition: { duration: 2.4, delay: p.delay, ease: [0.16, 1, 0.3, 1] as const } }
 
+  const shades = useMemo(() => {
+    if (!fill) return [] as [string, string][]
+    const cs = [...new Set(t1.map((d) => fill(d)).filter((c): c is string => !!c))]
+    return cs.map((c) => [c, shadeId(c)] as [string, string])
+  }, [fill, t1])
+
   return (
     <div ref={ref} className={className} aria-hidden={onSelect ? undefined : true}>
       {geo && world && (
@@ -237,6 +244,14 @@ export function HeroMap({ data, deals, value = defaultValue, fill, onSelect, sel
               <stop offset="55%" stopColor="#DC7638" />
               <stop offset="100%" stopColor="#A9501F" />
             </radialGradient>
+            {/* the same lit-sphere shading for every custom colour (lender, COI grade) */}
+            {shades.map(([c, id]) => (
+              <radialGradient key={id} id={id} cx="35%" cy="35%" r="70%">
+                <stop offset="0%" stopColor={d3.interpolateRgb(c, '#fff')(0.6)} />
+                <stop offset="55%" stopColor={c} />
+                <stop offset="100%" stopColor={d3.interpolateRgb(c, '#000')(0.3)} />
+              </radialGradient>
+            ))}
           </defs>
           <g transform={zt.toString()}>
           <m.g initial={{ opacity: reduce ? 1 : 0 }} animate={{ opacity: 1 }} transition={{ duration: 1.4 }}>
@@ -255,12 +270,12 @@ export function HeroMap({ data, deals, value = defaultValue, fill, onSelect, sel
             })}
           </m.g>
           {/* soft halo under the dots */}
-          <g filter="url(#a012-glow)" opacity={fill ? 0 : 0.6} style={{ pointerEvents: 'none' }}>
+          <g filter="url(#a012-glow)" opacity={fill ? 0.45 : 0.6} style={{ pointerEvents: 'none' }}>
             {geo.dots
               .filter((p) => !p.regional)
               .map((p) => {
                 const s = settle(p, 1)
-                return <m.circle key={'h' + p.d.id} r={p.r * 1.2 * rk} fill="#E07A3C" initial={s.initial} animate={{ cx: p.x, cy: p.y, opacity: 1 }} transition={s.transition} />
+                return <m.circle key={'h' + p.d.id} r={p.r * 1.2 * rk} fill={fill?.(p.d) ?? '#E07A3C'} initial={s.initial} animate={{ cx: p.x, cy: p.y, opacity: 1 }} transition={s.transition} />
               })}
           </g>
           {/* pulse rings on the six largest deals */}
@@ -290,7 +305,7 @@ export function HeroMap({ data, deals, value = defaultValue, fill, onSelect, sel
                   animate={{ cx: p.x, cy: p.y, opacity: selectedId && !on ? 0.55 : 0.96 }}
                   transition={s.transition}
                   r={p.r * rk}
-                  fill={p.regional ? (own ? own + '33' : 'rgba(233,180,143,0.08)') : (own ?? 'url(#a012-dotfill)')}
+                  fill={p.regional ? (own ? own + '33' : 'rgba(233,180,143,0.08)') : (own ? `url(#${shadeId(own)})` : 'url(#a012-dotfill)')}
                   stroke={p.regional ? (own ?? '#F0C7A6') : 'rgba(11,20,38,0.55)'}
                   strokeWidth={(p.regional ? 1.6 : 0.6) / zt.k}
                   strokeDasharray={p.regional ? `${3 / zt.k} ${2.5 / zt.k}` : undefined}
