@@ -40,6 +40,7 @@ export function Nav() {
         <NavLink to="/explore">Explorer</NavLink>
         <NavLink to="/scenarios">Scenarios</NavLink>
         <NavLink to="/methods">Methods</NavLink>
+        <NavLink to="/present">Present</NavLink>
       </nav>
     </header>
   )

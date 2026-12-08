@@ -9,11 +9,12 @@ const Country = lazy(() => import('./pages/Country'))
 const Firm = lazy(() => import('./pages/Firm'))
 const Methods = lazy(() => import('./pages/Methods'))
 const Scenarios = lazy(() => import('./pages/Scenarios'))
+const Present = lazy(() => import('./present/Present'))
 
 function ScrollToTop() {
   const { pathname } = useLocation()
   useEffect(() => {
-    if (pathname !== '/') window.scrollTo(0, 0)
+    if (pathname !== '/' && !pathname.startsWith('/present')) window.scrollTo(0, 0)
   }, [pathname])
   return null
 }
@@ -37,6 +38,8 @@ export default function App() {
           <Route path="/firm/:slug" element={<Page><Firm /></Page>} />
           <Route path="/methods" element={<Page><Methods /></Page>} />
           <Route path="/scenarios" element={<Page><Scenarios /></Page>} />
+          <Route path="/present" element={<Present />} />
+          <Route path="/present/:slide" element={<Present />} />
           <Route path="*" element={<Page><div className="narrow" style={{ padding: '20vh 0' }}><h1>Not found</h1></div></Page>} />
         </Routes>
       </Suspense>
