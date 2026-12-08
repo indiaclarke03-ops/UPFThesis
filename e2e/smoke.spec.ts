@@ -99,38 +99,39 @@ test('explorer: asking shows the answer and its chart on the first screen', asyn
   expect(await page.evaluate(() => scrollY)).toBe(0)
 })
 
-test('present: every slide renders, passes axe, and keeps the guardrails', async ({ page }) => {
+test('present: every section renders, passes axe, and keeps the guardrails', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(String(e)))
+  await page.goto('#/present')
+  await page.waitForLoadState('networkidle')
   for (const s of ['title', 'question', 'design', 'loop', 'lenders', 'firms', 'regulate', 'push', 'again', 'centre', 'close']) {
-    await page.goto(`#/present/${s}`)
-    await page.waitForLoadState('networkidle')
-    await page.waitForTimeout(2000) // let entrance animations finish before checking contrast
-    const res = await new AxeBuilder({ page }).analyze()
-    const serious = res.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
-    expect(serious.map((v) => `${s} ${v.id}: ${v.help}`)).toEqual([])
-    const text = await page.evaluate(() => document.body.innerText)
-    if (text.includes('42.8%')) expect(text).toContain('26.8%')
-    expect(text).not.toMatch(/proves/i)
+    await page.locator(`#p-${s}`).scrollIntoViewIfNeeded()
+    await page.waitForTimeout(1800) // let entrance animations finish before checking contrast
+    await expect(page.locator(`#p-${s} [data-slide-h]`)).toBeVisible()
   }
+  const res = await new AxeBuilder({ page }).analyze()
+  const serious = res.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
+  expect(serious.map((v) => `${v.id}: ${v.help}`)).toEqual([])
+  const text = await page.evaluate(() => document.body.innerText)
+  expect(text).toContain('42.8%')
+  expect(text).toContain('26.8%')
+  expect(text).not.toMatch(/proves/i)
   expect(errors).toEqual([])
 })
 
-test('present: a loop part opens its slide and returns to the loop', async ({ page }) => {
-  await page.goto('#/present/design')
+test('present: a loop part scrolls to its section and back to the loop', async ({ page }) => {
+  await page.goto('#/present/loop')
   await page.waitForLoadState('networkidle')
-  await page.keyboard.press('ArrowRight')
-  await expect(page.getByRole('heading', { name: /reinforcing loop/i })).toBeVisible()
-  await page.getByRole('button', { name: /Governments regulate/ }).click()
-  await expect(page).toHaveURL(/present\/regulate/)
+  const loop = page.locator('#p-loop')
+  await expect(loop.getByRole('heading', { name: /reinforcing loop/i })).toBeInViewport()
+  await page.waitForTimeout(1000) // let the deep-link jump settle
+  await loop.getByRole('button', { name: /Governments regulate/ }).click()
+  await expect(page.locator('#p-regulate [data-slide-h]')).toBeInViewport({ ratio: 0.99 })
   await expect(page.getByText(/95% CI −0\.69 to \+3\.13/)).toBeVisible()
-  await page.getByRole('button', { name: 'Back to the loop', exact: false }).last().click()
-  await expect(page).toHaveURL(/present\/loop/)
-  await expect(page.getByRole('heading', { name: /reinforcing loop/i })).toBeVisible()
-  // on the loop, → opens the first part not yet shown
+  await page.locator('#p-regulate').getByRole('button', { name: /Back to the loop/ }).click()
+  await expect(loop.getByRole('heading', { name: /reinforcing loop/i })).toBeInViewport()
+  // → steps to the next section
+  await page.waitForTimeout(800)
   await page.keyboard.press('ArrowRight')
-  await expect(page).toHaveURL(/present\/lenders/)
-  await expect(page.getByRole('heading', { name: /1 in 7 dollars/ })).toBeVisible()
-  await page.keyboard.press('Escape')
-  await expect(page).toHaveURL(/present\/loop/)
+  await expect(page.locator('#p-lenders [data-slide-h]')).toBeInViewport({ ratio: 0.99 })
 })

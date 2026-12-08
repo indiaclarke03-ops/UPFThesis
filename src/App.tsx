@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect } from 'react'
 import { HashRouter, Route, Routes, useLocation } from 'react-router-dom'
-import { Page } from './components/Layout'
+import { Nav, Page } from './components/Layout'
 import { Skeleton } from './components/ui'
 import Story from './story/Story'
 
@@ -26,6 +26,16 @@ const Loading = () => (
   </div>
 )
 
+/** Present keeps the site nav but drops the footer: the page is a run of full-screen sections. */
+const PresentPage = () => (
+  <>
+    <Nav />
+    <main id="main">
+      <Present />
+    </main>
+  </>
+)
+
 export default function App() {
   return (
     <HashRouter>
@@ -38,8 +48,8 @@ export default function App() {
           <Route path="/firm/:slug" element={<Page><Firm /></Page>} />
           <Route path="/methods" element={<Page><Methods /></Page>} />
           <Route path="/scenarios" element={<Page><Scenarios /></Page>} />
-          <Route path="/present" element={<Present />} />
-          <Route path="/present/:slide" element={<Present />} />
+          <Route path="/present" element={<PresentPage />} />
+          <Route path="/present/:slide" element={<PresentPage />} />
           <Route path="*" element={<Page><div className="narrow" style={{ padding: '20vh 0' }}><h1>Not found</h1></div></Page>} />
         </Routes>
       </Suspense>

@@ -3,11 +3,13 @@
  * files (the same numbers the build checks against the thesis); the wording
  * follows the final thesis (Parts III–VIII).
  */
+import { motion as m } from 'framer-motion'
 import { lazy, Suspense, type ReactNode } from 'react'
 import { CiPlot } from '../charts/a34_Did'
 import { parentName, type SiteData } from '../lib/data'
 import { pct, usdBn, usdM } from '../lib/format'
 import { gradeColor, gradeLabel, incomeColor, LENDERS, lenderColor } from '../lib/tokens'
+import { useReducedMotion } from '../lib/hooks'
 import { DidLines, ExclGrid, HBars, StackBar } from './viz'
 
 const HeroMap = lazy(() => import('../charts/a012_HeroMap').then((x) => ({ default: x.HeroMap })))
@@ -15,13 +17,6 @@ const HeroMap = lazy(() => import('../charts/a012_HeroMap').then((x) => ({ defau
 export type PartId = 'lenders' | 'firms' | 'regulate' | 'push' | 'again' | 'centre'
 export type SlideId = 'title' | 'question' | 'design' | 'loop' | 'close' | PartId
 
-export const MAIN: { id: SlideId; label: string }[] = [
-  { id: 'title', label: 'Title' },
-  { id: 'question', label: 'What I tested' },
-  { id: 'design', label: 'Research design' },
-  { id: 'loop', label: 'The loop' },
-  { id: 'close', label: 'Limitations and future research' },
-]
 
 export interface LoopPart {
   id: PartId
@@ -515,6 +510,91 @@ export function CloseSlide() {
         Public money has been reaching UPF manufacturers largely unnoticed, including firms that oppose the rules their lenders’ shareholder governments adopt.{' '}
         <strong>Thank you. Questions?</strong>
       </p>
+    </div>
+  )
+}
+
+/* ---------------------------------------------------------------- 4. loop */
+const CX = 800
+const CY = 520
+const RX = 520
+const RY = 255
+const at = (deg: number) => ({ x: CX + RX * Math.cos((deg * Math.PI) / 180), y: CY + RY * Math.sin((deg * Math.PI) / 180) })
+
+export function LoopSlide({ data, seen, onOpen }: { data: SiteData; seen: Set<PartId>; onOpen: (id: PartId) => void }) {
+  const reduce = useReducedMotion()
+  const arcs = LOOP.map((p, i) => {
+    const q = LOOP[(i + 1) % LOOP.length]
+    let a1 = q.deg
+    if (a1 <= p.deg) a1 += 360
+    const s = at(p.deg + 19)
+    const e = at(a1 - 19)
+    return { id: p.id, d: `M${s.x},${s.y} A${RX},${RY} 0 0 1 ${e.x},${e.y}` }
+  })
+  const next = ORDER.find((id) => !seen.has(id))
+  return (
+    <div className="pv-slide pv-dark pv-loop">
+      <header className="pv-head pv-loop-head">
+        <span className="pv-kicker">What I found · click any part</span>
+        <h2 className="pv-h" tabIndex={-1} data-slide-h>
+          A reinforcing loop, with public money on both sides
+        </h2>
+      </header>
+      <svg className="pv-loop-svg" viewBox="0 0 1600 900" aria-hidden="true">
+        <defs>
+          <marker id="pv-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="#E9B48F" />
+          </marker>
+        </defs>
+        <ellipse cx={CX} cy={CY} rx={RX} ry={RY} fill="none" stroke="rgba(233,228,218,0.08)" strokeWidth={30} />
+        {arcs.map((a, i) => (
+          <m.path
+            key={a.id}
+            d={a.d}
+            fill="none"
+            stroke="#E9B48F"
+            strokeWidth={3}
+            markerEnd="url(#pv-arrow)"
+            initial={reduce ? false : { pathLength: 0, opacity: 0 }}
+            animate={{ pathLength: 1, opacity: 0.9 }}
+            transition={{ duration: 0.5, delay: 0.25 + i * 0.22 }}
+          />
+        ))}
+      </svg>
+      <div className="pv-side pv-side-l">
+        <span>Public money · side 1</span>Governments’ development banks finance UPF makers
+      </div>
+      <div className="pv-side pv-side-r">
+        <span>Public money · side 2</span>The same governments regulate those firms
+      </div>
+      <div className="pv-nodes">
+        {LOOP.map((p) => {
+          const pos = at(p.deg)
+          const done = seen.has(p.id)
+          return (
+            <button
+              key={p.id}
+              type="button"
+              className={`pv-node ${done ? 'is-done' : ''} ${next === p.id ? 'is-next' : ''}`}
+              style={{ left: pos.x, top: pos.y, borderColor: p.edge }}
+              onClick={() => onOpen(p.id)}
+            >
+              <span className="pv-node-n" style={{ background: p.edge }} aria-hidden="true">
+                {done ? '✓' : p.n}
+              </span>
+              <strong>{p.title}</strong>
+              <span className="pv-node-s">{p.stat(data)}</span>
+              <span className="pv-node-p">
+                {p.part} <span aria-hidden="true">↓</span>
+              </span>
+            </button>
+          )
+        })}
+        <button type="button" className={`pv-hubc ${seen.has('centre') ? 'is-done' : ''} ${next === 'centre' ? 'is-next' : ''}`} style={{ left: CX, top: CY }} onClick={() => onOpen('centre')}>
+          <strong>Public money on both sides</strong>
+          <span>What it means {seen.has('centre') ? '✓' : '↓'}</span>
+        </button>
+      </div>
     </div>
   )
 }

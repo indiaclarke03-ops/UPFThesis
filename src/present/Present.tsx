@@ -1,18 +1,19 @@
 /**
- * Present: the thesis as a full-screen slide deck.
- * Title (map) → what I tested → research design → the loop. Each part of the
- * loop opens its own slide and returns to the loop; then limitations and
- * future research. Slides are laid out on a fixed 1600×900 canvas scaled to
- * the screen, so they look the same on any projector.
+ * Present: the thesis as one page of full-screen sections, inside the normal
+ * site (same nav). Scroll, or use the arrow keys, and each section snaps into
+ * place and fits on one screen. Order: title map → what I tested → research
+ * design → the loop → its five parts and centre → limitations and future research.
+ * Clicking a part of the loop scrolls to its section; each part has a button
+ * back up to the loop. A side index jumps to any section.
  *
- * Keys: → / Space / PageDown next, ← / PageUp back, Esc back to the loop, F full screen.
- * On the loop, → opens the next part not yet shown; once all are shown, → goes on.
+ * Each section is laid out once on a 1600×900 design grid and scaled to the
+ * screen, so it fits a laptop or a projector without scrolling inside it.
+ * Narrow or portrait screens get a plain stacked layout instead.
  */
-import { AnimatePresence, motion as m } from 'framer-motion'
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
-import { useData, type SiteData } from '../lib/data'
-import { useReducedMotion, useSize } from '../lib/hooks'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useParams } from 'react-router-dom'
+import { useData } from '../lib/data'
+import { useInView, useReducedMotion } from '../lib/hooks'
 import './present.css'
 import {
   AgainSlide,
@@ -21,10 +22,8 @@ import {
   DesignSlide,
   FirmsSlide,
   LendersSlide,
-  LOOP,
-  MAIN,
+  LoopSlide,
   ORDER,
-  partTitle,
   PushSlide,
   QuestionSlide,
   RegulateSlide,
@@ -35,192 +34,138 @@ import {
 
 const W = 1600
 const H = 900
-const ALL: SlideId[] = ['title', 'question', 'design', 'loop', ...ORDER, 'close']
+const NAV_H = 56
+
+const SECTIONS: { id: SlideId; label: string; dark?: boolean }[] = [
+  { id: 'title', label: 'Title', dark: true },
+  { id: 'question', label: 'What I tested' },
+  { id: 'design', label: 'Research design' },
+  { id: 'loop', label: 'The loop', dark: true },
+  { id: 'lenders', label: '1 · Lenders fund' },
+  { id: 'firms', label: '2 · Firms expand' },
+  { id: 'regulate', label: '3 · Governments regulate' },
+  { id: 'push', label: '4 · Industry pushes back' },
+  { id: 'again', label: '5 · Lending continues' },
+  { id: 'centre', label: 'What it means', dark: true },
+  { id: 'close', label: 'Limitations and future research' },
+]
 const isPart = (s: SlideId): s is PartId => (ORDER as string[]).includes(s)
 
-/* ring geometry on the canvas */
-const CX = 800
-const CY = 520
-const RX = 520
-const RY = 255
-const at = (deg: number) => ({ x: CX + RX * Math.cos((deg * Math.PI) / 180), y: CY + RY * Math.sin((deg * Math.PI) / 180) })
-const originOf = (id: PartId | null) => {
-  if (!id || id === 'centre') return `${(CX / W) * 100}% ${(CY / H) * 100}%`
-  const p = at(LOOP.find((x) => x.id === id)!.deg)
-  return `${(p.x / W) * 100}% ${(p.y / H) * 100}%`
+function fitNow() {
+  const w = window.innerWidth
+  const h = window.innerHeight - NAV_H
+  // stacked layout where a 16:9 grid would be too small to read
+  const free = w < 900 || h < 460 || w / h < 1.15
+  return { free, k: Math.min(w / W, h / H) }
+}
+function useFit() {
+  const [fit, setFit] = useState(fitNow)
+  useEffect(() => {
+    const on = () => setFit(fitNow())
+    window.addEventListener('resize', on)
+    return () => window.removeEventListener('resize', on)
+  }, [])
+  return fit
 }
 
-function LoopSlide({ data, seen, from, onOpen }: { data: SiteData; seen: Set<PartId>; from: PartId | null; onOpen: (id: PartId) => void }) {
-  const reduce = useReducedMotion()
-  const btns = useRef(new Map<PartId, HTMLButtonElement>())
-  useEffect(() => {
-    if (from) btns.current.get(from)?.focus({ preventScroll: true })
-  }, [from])
-  const arcs = LOOP.map((p, i) => {
-    const q = LOOP[(i + 1) % LOOP.length]
-    const a0 = p.deg
-    let a1 = q.deg
-    if (a1 <= a0) a1 += 360
-    const pad = 19
-    const s = at(a0 + pad)
-    const e = at(a1 - pad)
-    return { id: p.id, d: `M${s.x},${s.y} A${RX},${RY} 0 0 1 ${e.x},${e.y}` }
-  })
-  const next = ORDER.find((id) => !seen.has(id))
+function Section({ id, label, dark, fit, children }: { id: SlideId; label: string; dark?: boolean; fit: { free: boolean; k: number }; children: ReactNode }) {
+  // mount content as the section first comes into view, so its charts animate in then
+  const [ref, seen] = useInView<HTMLElement>(0.25)
   return (
-    <div className="pv-slide pv-dark pv-loop">
-      <header className="pv-head pv-loop-head">
-        <span className="pv-kicker">What I found · click any part</span>
-        <h2 className="pv-h" tabIndex={-1} data-slide-h>
-          A reinforcing loop, with public money on both sides
-        </h2>
-      </header>
-      <svg className="pv-loop-svg" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
-        <defs>
-          <marker id="pv-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
-            <path d="M0,0 L10,5 L0,10 z" fill="#E9B48F" />
-          </marker>
-        </defs>
-        <ellipse cx={CX} cy={CY} rx={RX} ry={RY} fill="none" stroke="rgba(233,228,218,0.08)" strokeWidth={30} />
-        {arcs.map((a, i) => (
-          <m.path
-            key={a.id}
-            d={a.d}
-            fill="none"
-            stroke="#E9B48F"
-            strokeWidth={3}
-            markerEnd="url(#pv-arrow)"
-            initial={reduce || from ? false : { pathLength: 0, opacity: 0 }}
-            animate={{ pathLength: 1, opacity: 0.9 }}
-            transition={{ duration: 0.5, delay: 0.25 + i * 0.22 }}
-          />
-        ))}
-      </svg>
-      <div className="pv-side pv-side-l">
-        <span>Public money · side 1</span>Governments’ development banks finance UPF makers
-      </div>
-      <div className="pv-side pv-side-r">
-        <span>Public money · side 2</span>The same governments regulate those firms
-      </div>
-      {LOOP.map((p) => {
-        const pos = at(p.deg)
-        const done = seen.has(p.id)
-        return (
-          <button
-            key={p.id}
-            ref={(el) => {
-              if (el) btns.current.set(p.id, el)
-            }}
-            type="button"
-            className={`pv-node ${done ? 'is-done' : ''} ${next === p.id ? 'is-next' : ''}`}
-            style={{ left: pos.x, top: pos.y, borderColor: p.edge }}
-            onClick={() => onOpen(p.id)}
-          >
-            <span className="pv-node-n" style={{ background: p.edge }} aria-hidden="true">
-              {done ? '✓' : p.n}
-            </span>
-            <strong>{p.title}</strong>
-            <span className="pv-node-s">{p.stat(data)}</span>
-            <span className="pv-node-p">
-              {p.part} <span aria-hidden="true">⊕</span>
-            </span>
-          </button>
-        )
-      })}
-      <button
-        type="button"
-        ref={(el) => {
-          if (el) btns.current.set('centre', el)
-        }}
-        className={`pv-hubc ${seen.has('centre') ? 'is-done' : ''} ${next === 'centre' ? 'is-next' : ''}`}
-        style={{ left: CX, top: CY }}
-        onClick={() => onOpen('centre')}
-      >
-        <strong>Public money on both sides</strong>
-        <span>What it means {seen.has('centre') ? '✓' : '⊕'}</span>
-      </button>
-    </div>
+    <section ref={ref} id={`p-${id}`} className={`ps-sec ${dark ? 'ps-dark' : ''} ${fit.free ? 'is-free' : ''}`} aria-label={label} data-sec={id}>
+      {fit.free ? (
+        <div className="ps-free">{seen && children}</div>
+      ) : (
+        <div className="ps-canvas" style={{ width: W, height: H, transform: `translate(-50%, -50%) scale(${fit.k})` }}>
+          {seen && children}
+        </div>
+      )}
+    </section>
   )
 }
 
 export default function Present() {
   const data = useData()
   const reduce = useReducedMotion()
-  const nav = useNavigate()
+  const fit = useFit()
   const { slide } = useParams()
-  const cur: SlideId = ALL.includes(slide as SlideId) ? (slide as SlideId) : 'title'
-  const [seen, setSeen] = useState<Set<PartId>>(() => new Set())
-  const [from, setFrom] = useState<PartId | null>(null)
-  const prev = useRef<SlideId>(cur)
-  const stage = useRef<HTMLDivElement>(null)
-  const root = useRef<HTMLDivElement>(null)
+  const [active, setActive] = useState<SlideId>('title')
+  const [shown, setShown] = useState<Set<PartId>>(() => new Set())
 
-  // scale the 1600×900 canvas to fit the space between the top bar and the slide dots
-  const [vpRef, vp] = useSize<HTMLElement>()
-  const k = vp.width ? Math.min(vp.width / W, vp.height / H) : 0.5
-
-  const go = useCallback((s: SlideId) => nav(`/present/${s}`, { replace: false }), [nav])
+  // snap scrolling on this page only
   useEffect(() => {
-    const p = prev.current
-    if (isPart(cur)) setSeen((x) => (x.has(cur) ? x : new Set(x).add(cur)))
-    setFrom(cur === 'loop' && isPart(p) ? p : null)
-    prev.current = cur
-    // move focus to the new slide's heading for screen readers and keyboard users
-    const t = setTimeout(() => {
-      if (cur !== 'loop' || !isPart(p)) stage.current?.querySelector<HTMLElement>('[data-slide-h]')?.focus({ preventScroll: true })
-    }, 60)
-    return () => clearTimeout(t)
-  }, [cur])
+    if (fit.free) return
+    document.documentElement.classList.add('ps-snap')
+    return () => document.documentElement.classList.remove('ps-snap')
+  }, [fit.free])
 
-  const next = useCallback(() => {
-    if (isPart(cur)) return go('loop')
-    if (cur === 'loop') return go(ORDER.find((id) => !seen.has(id)) ?? 'close')
-    const i = MAIN.findIndex((x) => x.id === cur)
-    if (i < MAIN.length - 1) go(MAIN[i + 1].id)
-  }, [cur, seen, go])
-  const back = useCallback(() => {
-    if (isPart(cur)) return go('loop')
-    const i = MAIN.findIndex((x) => x.id === cur)
-    if (i > 0) go(MAIN[i - 1].id)
-  }, [cur, go])
+  const go = useCallback(
+    (id: SlideId) => {
+      const el = document.getElementById(`p-${id}`)
+      if (!el) return
+      el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+      // move focus with the reader (keyboard and screen-reader users)
+      window.setTimeout(() => el.querySelector<HTMLElement>('[data-slide-h]')?.focus({ preventScroll: true }), reduce ? 0 : 650)
+    },
+    [reduce],
+  )
 
-  const [full, setFull] = useState(false)
+  // deep link: #/present/regulate opens on that section
   useEffect(() => {
-    const on = () => setFull(!!document.fullscreenElement)
-    document.addEventListener('fullscreenchange', on)
-    return () => document.removeEventListener('fullscreenchange', on)
-  }, [])
-  const toggleFull = useCallback(() => {
-    if (document.fullscreenElement) void document.exitFullscreen()
-    else root.current?.requestFullscreen?.().catch(() => {})
-  }, [])
+    if (!data || !slide) return
+    const t = window.setTimeout(() => document.getElementById(`p-${slide}`)?.scrollIntoView({ block: 'start' }), 50)
+    return () => window.clearTimeout(t)
+  }, [data, slide])
 
+  // which section is on screen; a part counts as shown once it has been on screen for a moment
+  useEffect(() => {
+    if (!data) return
+    const els = [...document.querySelectorAll<HTMLElement>('[data-sec]')]
+    let timer = 0
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue
+          const id = e.target.getAttribute('data-sec') as SlideId
+          setActive(id)
+          window.clearTimeout(timer)
+          if (isPart(id)) timer = window.setTimeout(() => setShown((s) => (s.has(id) ? s : new Set(s).add(id))), 700)
+        }
+      },
+      { threshold: 0.6 },
+    )
+    els.forEach((el) => io.observe(el))
+    return () => {
+      io.disconnect()
+      window.clearTimeout(timer)
+    }
+  }, [data, fit.free])
+
+  // → / ← step through sections; Esc from a part goes back to the loop (↓, Space, PageDown scroll natively)
+  const activeRef = useRef(active)
+  activeRef.current = active
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return
       const t = e.target as HTMLElement
-      if (t.closest('input, textarea, select')) return
-      if (['ArrowRight', 'PageDown'].includes(e.key) || (e.key === ' ' && !t.closest('button, a'))) {
+      if (t.closest('input, textarea, select, [role="tab"]')) return
+      const i = SECTIONS.findIndex((s) => s.id === activeRef.current)
+      if (e.key === 'ArrowRight' && i < SECTIONS.length - 1) {
         e.preventDefault()
-        next()
-      } else if (['ArrowLeft', 'PageUp'].includes(e.key)) {
+        go(SECTIONS[i + 1].id)
+      } else if (e.key === 'ArrowLeft' && i > 0) {
         e.preventDefault()
-        back()
-      } else if (e.key === 'Escape' && isPart(cur)) go('loop')
-      else if (e.key === 'f' || e.key === 'F') toggleFull()
-      else if (e.key === 'Home') go('title')
-      else if (e.key === 'End') go('close')
+        go(SECTIONS[i - 1].id)
+      } else if (e.key === 'Escape' && isPart(activeRef.current)) go('loop')
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [next, back, go, cur, toggleFull])
+  }, [go])
 
-  // swipe on touch screens
-  const touch = useRef<number | null>(null)
+  if (!data) return <div className="ps-sec ps-dark" aria-busy="true" />
 
-  const body = useMemo((): ReactNode => {
-    if (!data) return null
-    switch (cur) {
+  const body = (id: SlideId): ReactNode => {
+    switch (id) {
       case 'title':
         return <TitleSlide data={data} />
       case 'question':
@@ -228,7 +173,7 @@ export default function Present() {
       case 'design':
         return <DesignSlide data={data} />
       case 'loop':
-        return <LoopSlide data={data} seen={seen} from={from} onOpen={go} />
+        return <LoopSlide data={data} seen={shown} onOpen={go} />
       case 'lenders':
         return <LendersSlide data={data} />
       case 'firms':
@@ -244,106 +189,40 @@ export default function Present() {
       case 'close':
         return <CloseSlide />
     }
-  }, [data, cur, seen, from, go])
-
-  // zoom into a loop part from its node, and back out to it
-  const part = isPart(cur) ? cur : null
-  const zoomFrom = part ?? from
-  const variants = reduce
-    ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 } }
-    : part
-      ? { initial: { opacity: 0, scale: 0.25 }, animate: { opacity: 1, scale: 1 }, exit: { opacity: 0, scale: 0.25 } }
-      : cur === 'loop' && from
-        ? { initial: { opacity: 0, scale: 2.4 }, animate: { opacity: 1, scale: 1 }, exit: { opacity: 0, scale: 2.4 } }
-        : { initial: { opacity: 0, x: 40 }, animate: { opacity: 1, x: 0 }, exit: { opacity: 0, x: -40 } }
-
-  const mainIdx = MAIN.findIndex((x) => x.id === (part ? 'loop' : cur))
+  }
 
   return (
-    <div
-      ref={root}
-      className={`pv ${full ? 'is-full' : ''}`}
-      onTouchStart={(e) => (touch.current = e.touches[0].clientX)}
-      onTouchEnd={(e) => {
-        if (touch.current == null) return
-        const dx = e.changedTouches[0].clientX - touch.current
-        touch.current = null
-        if (Math.abs(dx) > 60) (dx < 0 ? next : back)()
-      }}
-    >
-      <div className="pv-bar-top">
-        <Link to="/" className="pv-exit">
-          <span aria-hidden="true">←</span> Back to the site
-        </Link>
-        <div className="pv-crumb" aria-live="polite">
-          {part ? (
-            <>
-              <button type="button" className="pv-crumb-loop" onClick={() => go('loop')}>
-                The loop
-              </button>{' '}
-              / {partTitle(part)}
-            </>
-          ) : (
-            MAIN[mainIdx]?.label
+    <div className="ps">
+      {SECTIONS.map((s) => (
+        <Section key={s.id} id={s.id} label={s.label} dark={s.dark} fit={fit}>
+          {body(s.id)}
+          {isPart(s.id) && (
+            <button type="button" className="pv-back" onClick={() => go('loop')}>
+              <span aria-hidden="true">↑</span> Back to the loop
+            </button>
           )}
-        </div>
-        <button type="button" className="pv-fs" onClick={toggleFull}>
-          {full ? 'Exit full screen' : 'Full screen (F)'}
-        </button>
-      </div>
-
-      <main id="main" className="pv-viewport" ref={vpRef}>
-        <div className="pv-canvas" ref={stage} style={{ width: W, height: H, transform: `scale(${k})` }}>
-          {!data ? (
-            <div className="pv-slide pv-dark" aria-busy="true" />
-          ) : (
-            <AnimatePresence mode="wait" initial={false}>
-              <m.section
-                key={cur}
-                className="pv-frame"
-                aria-roledescription="slide"
-                aria-label={part ? partTitle(part) : MAIN[mainIdx]?.label}
-                style={{ transformOrigin: originOf(zoomFrom) }}
-                {...variants}
-                transition={{ duration: reduce ? 0.15 : part || from ? 0.5 : 0.35, ease: [0.4, 0, 0.2, 1] }}
-              >
-                {body}
-                {part && (
-                  <button type="button" className="pv-back" onClick={() => go('loop')}>
-                    <span aria-hidden="true">⟲</span> Back to the loop
-                  </button>
-                )}
-              </m.section>
-            </AnimatePresence>
+          {s.id === 'title' && (
+            <button type="button" className="ps-cue" onClick={() => go('question')}>
+              Scroll or press → <span aria-hidden="true">↓</span>
+            </button>
           )}
-        </div>
-      </main>
+        </Section>
+      ))}
 
-      <nav className="pv-nav" aria-label="Slides">
-        <button type="button" className="pv-arrow" onClick={back} disabled={cur === 'title'} aria-label="Previous slide">
-          ‹
-        </button>
-        <ol className="pv-dots">
-          {MAIN.map((s, i) => (
-            <li key={s.id}>
-              <button type="button" className={`pv-dotbtn ${i === mainIdx ? 'is-on' : ''}`} aria-current={i === mainIdx ? 'step' : undefined} onClick={() => go(s.id)}>
-                <span className="pv-dotbtn-i" aria-hidden="true" />
-                <span className="pv-dotbtn-l">{s.label}</span>
-              </button>
-              {s.id === 'loop' && (
-                <span className="pv-subdots" aria-hidden="true">
-                  {ORDER.map((id) => (
-                    <i key={id} className={`${seen.has(id) ? 'is-seen' : ''} ${cur === id ? 'is-on' : ''}`} />
-                  ))}
-                </span>
-              )}
-            </li>
-          ))}
-        </ol>
-        <button type="button" className="pv-arrow" onClick={next} disabled={cur === 'close'} aria-label="Next slide">
-          ›
-        </button>
-      </nav>
+      {!fit.free && (
+        <nav className="ps-rail" aria-label="Sections">
+          <ol>
+            {SECTIONS.map((s) => (
+              <li key={s.id} className={`${isPart(s.id) ? 'is-part' : ''} ${active === s.id ? 'is-on' : ''}`}>
+                <button type="button" onClick={() => go(s.id)} aria-current={active === s.id ? 'step' : undefined}>
+                  <span className="ps-rail-l">{s.label}</span>
+                  <span className={`ps-rail-d ${isPart(s.id) && shown.has(s.id) ? 'is-shown' : ''}`} aria-hidden="true" />
+                </button>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )}
     </div>
   )
 }

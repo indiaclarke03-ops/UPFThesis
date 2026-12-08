@@ -5,7 +5,7 @@
  */
 import { motion as m } from 'framer-motion'
 import type { ReactNode } from 'react'
-import { useReducedMotion } from '../lib/hooks'
+import { useReducedMotion, useSize } from '../lib/hooks'
 
 const EASE = [0.22, 0.61, 0.36, 1] as const
 
@@ -20,12 +20,15 @@ export interface BarRow {
 }
 
 /** Horizontal bars, label left, value at the bar end. */
-export function HBars({ rows, width, title, axis, rowH = 46, labelW = 190, max }: { rows: BarRow[]; width: number; title: string; axis: string; rowH?: number; labelW?: number; max?: number }) {
+export function HBars({ rows, width: maxW, title, axis, rowH = 46, labelW: labelW0 = 190, max }: { rows: BarRow[]; width: number; title: string; axis: string; rowH?: number; labelW?: number; max?: number }) {
   const reduce = useReducedMotion()
+  const [ref, box] = useSize<HTMLElement>()
+  const width = Math.min(maxW, box.width || maxW)
+  const labelW = width < 500 ? Math.min(labelW0, width * 0.3) : labelW0
   const top = Math.max(...rows.map((r) => r.value), max ?? 0)
-  const barW = width - labelW - 150
+  const barW = Math.max(40, width - labelW - (width < 500 ? 140 : 150))
   return (
-    <figure className="pv-fig">
+    <figure className="pv-fig" ref={ref}>
       <figcaption className="pv-fig-t">{title}</figcaption>
       <div className="pv-bars" role="list">
         {rows.map((r, i) => (
@@ -67,10 +70,12 @@ export interface Seg {
 /** One 100% bar split into segments, with a key underneath. */
 export function StackBar({ segs, width, title, axis, height = 64, keyCols }: { segs: Seg[]; width: number; title: string; axis: string; height?: number; keyCols?: number }) {
   const reduce = useReducedMotion()
+  const [ref, box] = useSize<HTMLElement>()
+  width = Math.min(width, box.width || width)
   const total = segs.reduce((s, x) => s + x.value, 0)
   let x = 0
   return (
-    <figure className="pv-fig">
+    <figure className="pv-fig" ref={ref}>
       <figcaption className="pv-fig-t">{title}</figcaption>
       <div className="pv-stack" style={{ width, height }}>
         {segs.map((s, i) => {
@@ -148,12 +153,14 @@ export function ExclGrid({ rows, cols }: { rows: { name: string; cells: (number 
 }
 
 /** Pre/post group means of the DiD outcome, two labelled lines. */
-export function DidLines({ means, width, height }: { means: { binding: 0 | 1; post: 0 | 1; ln_y: number }[]; width: number; height: number }) {
+export function DidLines({ means, width: maxW, height }: { means: { binding: 0 | 1; post: 0 | 1; ln_y: number }[]; width: number; height: number }) {
   const reduce = useReducedMotion()
+  const [ref, box] = useSize<HTMLElement>()
+  const width = Math.min(maxW, box.width || maxW)
   const get = (b: 0 | 1, p: 0 | 1) => means.find((x) => x.binding === b && x.post === p)?.ln_y ?? 0
   const vals = means.map((x) => x.ln_y)
   const hi = Math.ceil(Math.max(...vals, 1) * 1.15 * 2) / 2
-  const mg = { l: 64, r: 210, t: 20, b: 56 }
+  const mg = { l: 64, r: width < 500 ? 150 : 210, t: 20, b: 56 }
   const X = [mg.l + 30, width - mg.r - 30]
   const y = (v: number) => mg.t + (1 - v / hi) * (height - mg.t - mg.b)
   const lines = [
@@ -162,7 +169,7 @@ export function DidLines({ means, width, height }: { means: { binding: 0 | 1; po
   ]
   const ticks = Array.from({ length: Math.floor(hi / 0.5) + 1 }, (_, i) => i * 0.5)
   return (
-    <figure className="pv-fig">
+    <figure className="pv-fig" ref={ref}>
       <figcaption className="pv-fig-t">Group averages before and after (observed)</figcaption>
       <svg width={width} height={height} role="img" aria-label={`Average log funding per 1,000 people. Binding-rule countries ${get(1, 0).toFixed(2)} before, ${get(1, 1).toFixed(2)} after; no-rule countries ${get(0, 0).toFixed(2)} before, ${get(0, 1).toFixed(2)} after.`}>
         {ticks.map((t) => (
