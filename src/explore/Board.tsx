@@ -111,7 +111,7 @@ export function Board({ data, deals, f, scopeTotal, tab, setTab, askQ, askText, 
           scope={f.scope}
           selected={f.iso3s}
           perCapita={perCapita}
-          maxHeight={body.height ? body.height - 34 : undefined}
+          maxHeight={body.height ? body.height - 60 : undefined}
           onToggle={(iso) => onChange({ iso3s: f.iso3s.includes(iso) ? f.iso3s.filter((x) => x !== iso) : [...f.iso3s, iso] })}
         />
       ),
