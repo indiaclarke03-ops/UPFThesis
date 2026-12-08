@@ -19,9 +19,11 @@ interface Props {
   selected: string[]
   onToggle: (iso3: string) => void
   perCapita: boolean
+  /** fit the map and its key into this height (the explorer board) */
+  maxHeight?: number
 }
 
-export function MapView({ data, deals, scope, selected, onToggle, perCapita }: Props) {
+export function MapView({ data, deals, scope, selected, onToggle, perCapita, maxHeight }: Props) {
   const world = useWorld()
   const phone = useIsPhone()
   const [ref, { width }] = useSize<HTMLDivElement>()
@@ -97,7 +99,7 @@ export function MapView({ data, deals, scope, selected, onToggle, perCapita }: P
     )
   }
 
-  const h = Math.max(240, width * 0.5)
+  const h = Math.max(200, Math.min(width * 0.5, maxHeight ?? Infinity))
   const proj = geoEqualEarth()
   if (world && width > 0) proj.fitExtent([[2, 2], [width - 2, h - 2]], { type: 'Sphere' } as d3.GeoPermissibleObjects)
   const path = geoPath(proj)
@@ -167,10 +169,14 @@ export function MapView({ data, deals, scope, selected, onToggle, perCapita }: P
         </svg>
       )}
       <div className="map-legend" style={{ marginTop: 6 }}>
-        <span>{perCapita ? 'US$ per 1,000 people' : 'US$m, 2024 prices'}</span>
+        <span className="chart-key-t">{scope === 't1' ? 'Tier 1 money' : 'Food-manufacturing money'}, {perCapita ? 'US$ per 1,000 people' : 'US$m at 2024 prices'}</span>
         <span>0</span>
         <span className="ramp" style={{ background: `linear-gradient(90deg, ${color(0)}, ${color(max / 4)}, ${color(max)})` }} />
-        <span>{perCapita ? d3.format(',.0f')(max) : usdM(max, 0)}</span>
+        <span>{perCapita ? `US$${d3.format(',.0f')(max)}` : usdM(max, 0)}</span>
+        <span className="chart-key-i">
+          <span aria-hidden="true" style={{ display: 'inline-block', width: 14, height: 8, background: '#E9E4DA', borderRadius: 2 }} />
+          No deals in this view
+        </span>
         {regional > 0 && <span style={{ marginLeft: 'auto' }}>+ {usdM(regional)} regional (no single country)</span>}
       </div>
       <Tooltip tip={tip} />

@@ -51,7 +51,7 @@ const SENS = 'Coca-Cola system'
 const INCOME_ORDER = ['High', 'Middle', 'Low', 'Regional']
 /** Link colours for grades: grade 0 darkened slightly so flows stay visible on paper. */
 const GRADE_LINK = ['#BFB197', gradeColor[1], gradeColor[2], gradeColor[3]]
-const GRADE_SHORT = ['No evidence found', 'Interest group', 'Lobbying / opposition', 'Litigation']
+const GRADE_SHORT = ['0 · No evidence found', '1 · Interest group', '2 · Lobbying / opposition', '3 · Litigation']
 const INK = '#14213D'
 const MUTED = '#5E6472'
 
@@ -342,8 +342,13 @@ export function FollowTheMoney({ deals, firmByParent, height: hProp }: FollowThe
             const cy = ((n.y0 ?? 0) + (n.y1 ?? 0)) / 2
             const nameColor = n.id.startsWith('L:') ? lenderText[n.label as Lender] : INK
             const two = h >= 22
-            const name = n.label
             const val = `${usdM(nodeVal, 0)} · ${pct(nodeVal / data.total, 0)}`
+            // keep each label inside its own column so it never runs into the next column's labels
+            const fs = narrow ? 10 : 11.5
+            const room = last ? (narrow ? Infinity : labelRoom - 8) : (colX[(n.depth ?? 0) + 1] ?? width) - lx - 10
+            const fits = (s: string) => s.length * fs * 0.56 <= room
+            const inlineVal = !two && !dim && fits(`${n.label} ${usdM(nodeVal, 0)}`)
+            const name = fits(n.label) ? n.label : `${n.label.slice(0, Math.max(4, Math.floor(room / (fs * 0.56)) - 1))}…`
             const halo = { paintOrder: 'stroke' as const, stroke: '#F7F5F1', strokeWidth: 3, strokeLinejoin: 'round' as const }
             return (
               <g
@@ -379,7 +384,7 @@ export function FollowTheMoney({ deals, firmByParent, height: hProp }: FollowThe
                 <rect x={(n.x0 ?? 0) - 4} y={(n.y0 ?? 0) - 3} width={(n.x1 ?? 0) - (n.x0 ?? 0) + 8} height={h + 6} fill="transparent" />
                 <text x={lx} y={cy} dy={two && !dim ? '-0.2em' : '0.32em'} textAnchor={endInside ? 'end' : 'start'} fontSize={narrow ? 10 : 11.5} fontWeight={on ? 750 : 620} fill={nameColor} {...halo}>
                   {name}
-                  {!two && !dim && (
+                  {inlineVal && (
                     <tspan fontWeight={450} fill={MUTED}>
                       {' '}
                       {usdM(nodeVal, 0)}

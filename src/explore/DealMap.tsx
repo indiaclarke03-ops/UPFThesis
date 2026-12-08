@@ -111,9 +111,22 @@ export function DealMap({ data, deals, scope }: { data: SiteData; deals: Deal[];
             {full || overlay ? '✕ Exit full screen' : '⛶ Full screen'}
           </button>
         </div>
-        {by !== 'money' && (
-          <div className="dm-key" aria-label="Colour key">
-            {by === 'lender'
+        {(
+          <div className="dm-key" role="note" aria-label="Map key">
+            <span>
+              <svg width="30" height="16" aria-hidden="true" style={{ flex: 'none' }}>
+                <circle cx="5" cy="11" r="3.5" fill="#DC7638" />
+                <circle cx="20" cy="8" r="7" fill="#DC7638" />
+              </svg>
+              One dot = one deal; size = money committed
+            </span>
+            <span>
+              <svg width="16" height="16" aria-hidden="true" style={{ flex: 'none' }}>
+                <circle cx="8" cy="8" r="6" fill="none" stroke="#F0C7A6" strokeWidth="1.4" strokeDasharray="3 2.5" />
+              </svg>
+              Regional or multi-country deal
+            </span>
+            {by === 'money' ? null : by === 'lender'
               ? LENDERS.map((l) => (
                   <span key={l}>
                     <i style={{ background: lenderColor[l] }} />
@@ -141,7 +154,7 @@ export function DealMap({ data, deals, scope }: { data: SiteData; deals: Deal[];
         <HeroMap data={data} deals={deals} value={value} fill={fill} onSelect={setSel} selectedId={sel?.id ?? null} zoomable className="dm-map" />
       </Suspense>
       <p className="dm-hint">
-        <span className="dm-hint-wide">Zoom with + / −, a pinch, or Ctrl/⌘ + scroll. Drag to pan. Dashed rings are regional deals.</span>
+        <span className="dm-hint-wide">Zoom with + / −, a pinch, or Ctrl/⌘ + scroll. Drag to pan.</span>
         <span className="dm-hint-phone">Drag sideways for the Americas and Asia.</span>
       </p>
 

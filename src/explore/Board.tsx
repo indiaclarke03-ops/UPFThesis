@@ -16,7 +16,7 @@ import type { Lender } from '../lib/tokens'
 import type { AskResult } from './ask'
 import type { BankQ } from './askBank'
 import { MapView } from './MapView'
-import { Kpis, ParentBars, RegStrip } from './views'
+import { GradeKey, Kpis, ParentBars, RegKey, RegStrip } from './views'
 
 export type Tab = 'map' | 'who' | 'time' | 'law' | 'flow'
 export const TABS: { id: Tab; label: string; title: string }[] = [
@@ -89,7 +89,8 @@ export function Board({ data, deals, f, scopeTotal, tab, setTab, askQ, askText, 
   const narrowYears = f.y0 !== DEFAULT_FILTERS.y0 || f.y1 !== DEFAULT_FILTERS.y1
   const timeDeals = useMemo(() => (narrowYears ? filterDeals(data.deals, { ...f, y0: DEFAULT_FILTERS.y0, y1: DEFAULT_FILTERS.y1 }, data.firmByParent) : deals), [narrowYears, data, f, deals])
   const tabInfo = TABS.find((t) => t.id === tab)!
-  const panels: Record<Tab, { sub: ReactNode; tools?: ReactNode; chart: ReactNode }> = {
+  // legend: always visible under the panel heading, outside the chart's scroll area
+  const panels: Record<Tab, { sub: ReactNode; tools?: ReactNode; legend?: ReactNode; chart: ReactNode }> = {
     map: {
       sub: 'Click a country to filter. Descriptive only: where lending lands, not what it causes.',
       tools: (
@@ -110,12 +111,14 @@ export function Board({ data, deals, f, scopeTotal, tab, setTab, askQ, askText, 
           scope={f.scope}
           selected={f.iso3s}
           perCapita={perCapita}
+          maxHeight={body.height ? body.height - 34 : undefined}
           onToggle={(iso) => onChange({ iso3s: f.iso3s.includes(iso) ? f.iso3s.filter((x) => x !== iso) : [...f.iso3s, iso] })}
         />
       ),
     },
     who: {
-      sub: 'Parent groups by money in this view. Dot = conflict-of-interest grade (0–3). Click to filter.',
+      sub: `Parent groups by ${f.scope === 't1' ? 'core Tier 1' : 'food-manufacturing'} money in this view (US$m, 2024 prices) · number of deals. Click to filter.`,
+      legend: <GradeKey />,
       chart: <ParentBars data={data} deals={deals} scope={f.scope} active={f.parent} highlight={answer?.highlight?.parents} onPick={(p) => onChange({ parent: p })} />,
     },
     time: {
@@ -132,7 +135,8 @@ export function Board({ data, deals, f, scopeTotal, tab, setTab, askQ, askText, 
       ),
     },
     law: {
-      sub: 'Each country’s UPF rules (voluntary, then binding) with its deals on top. Top 30 by money.',
+      sub: 'Each country’s UPF rules, 2005–2025, with its deals on top. Top 30 countries by money.',
+      legend: <RegKey />,
       chart: <RegStrip data={data} deals={deals} scope={f.scope} />,
     },
     flow: {
@@ -220,6 +224,7 @@ export function Board({ data, deals, f, scopeTotal, tab, setTab, askQ, askText, 
             </div>
             {p.tools}
           </div>
+          {p.legend && <div className="board-legend">{p.legend}</div>}
           <div className="board-chart" ref={bodyRef}>
             <AnimatePresence mode="wait" initial={false}>
               <m.div key={tab} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduce ? 0 : 0.18 }}>

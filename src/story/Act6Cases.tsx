@@ -208,7 +208,7 @@ export default function Act6Cases({ data }: { data: SiteData }) {
           return (
           <ChartFrame
             title="Mexico: regulation, public money and lawsuits, 2010–2025"
-            sub="Money in US$m at 2024 prices; each square is one lawsuit, by year filed"
+            sub="Money in US$m at 2024 prices; each small dot is one lawsuit, stacked by year filed"
             summary={`Mexico: binding rules from 2014 and warning labels from 2020. Public money to food manufacturers includes ${usdM(naturasol)} core Tier 1 to Naturasol and supply-chain finance to ${sc.map((d) => parentName(d.parent)).join(' and ')}. ${c.mexico_lawsuits} lawsuits against health rules, ${labels2020} filed in 2020. Funded litigants: ${litigants.map(parentName).join(', ')}.`}
             table={{
               head: ['Year filed', 'Lawsuits', 'of which funded litigants'],
@@ -217,7 +217,7 @@ export default function Act6Cases({ data }: { data: SiteData }) {
                 .map(([y, [n, f]]) => [y, n, f]),
             }}
             explore={{ to: exploreHref({ iso3s: ['MEX'], scope: 'food' }), label: 'Explore Mexico’s deals' }}
-            source="Lawsuits: Lighthouse Reports (public dataset). Regulation: the thesis’s national-rule dataset. Dashed circles = supply-chain finance, a separate measure."
+            source="Lawsuits: Lighthouse Reports (public dataset). Regulation: the thesis’s national-rule dataset. Money: commitments, US$m at 2024 prices."
           >
             <div className="a567-viewbar">
               <Toggle
@@ -233,10 +233,22 @@ export default function Act6Cases({ data }: { data: SiteData }) {
               />
             </div>
             <div className="a567-legend">
-              <span><i style={{ background: lenderColor['IDB Invest'] }} />IDB Invest</span>
-              <span><i style={{ background: lenderColor.IFC }} />IFC</span>
-              <span><i style={{ background: '#A4483A' }} />Lawsuit, parent identified</span>
-              <span><i style={{ background: '#9AA0A6' }} />Lawsuit, other plaintiff</span>
+              <span><i style={{ background: '#0F6E6E', borderRadius: 2, width: 14, height: 8 }} />Binding rule in force</span>
+              <span><i style={{ background: '#9ED3CF', borderRadius: 2, width: 14, height: 8 }} />Voluntary rule</span>
+              {st >= 1 && (
+                <>
+                  <span><i style={{ background: lenderColor['IDB Invest'] }} />IDB Invest deal</span>
+                  <span><i style={{ background: lenderColor.IFC }} />IFC deal</span>
+                  <span><i style={{ background: 'none', border: '1.5px dashed #6B7280' }} />Supply-chain finance (separate measure)</span>
+                  <span>Circle size = money</span>
+                </>
+              )}
+              {st >= 2 && (
+                <>
+                  <span><i style={{ background: '#A4483A' }} />Lawsuit, parent identified</span>
+                  <span><i style={{ background: '#9AA0A6' }} />Lawsuit, other plaintiff</span>
+                </>
+              )}
               {st >= 3 && <span><i style={{ background: '#B05A2B' }} />Funded litigant</span>}
             </div>
             <MexicoTimeline deals={mex} regulation={mexReg} lawsuits={mexLaw} stage={st} fundedLitigants={litigants} />

@@ -927,6 +927,16 @@
   font-size: 0.75rem;
   color: var(--night-ink);
 }
+.dm-key > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.dm-key > span + span:nth-child(3) {
+  margin-left: 0.4rem;
+  padding-left: 0.9rem;
+  border-left: 1px solid rgba(255, 255, 255, 0.18);
+}
 .dm-key i {
   display: inline-block;
   width: 9px;
