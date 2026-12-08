@@ -8,7 +8,7 @@ import { exploreHref } from '../lib/aggregate'
 import { countryName, parentName, useData } from '../lib/data'
 import { usdBn, usdM } from '../lib/format'
 import { gradeColor, gradeLabel, LENDERS, lenderColor, lenderLong } from '../lib/tokens'
-import { DealLine, ProfileLinks, YearBars } from '../explore/profile'
+import { DealLine, DealLineKey, ProfileLinks, YearBars } from '../explore/profile'
 import '../explore/explore.css'
 import './profile_pages.css'
 
@@ -193,6 +193,7 @@ export default function Firm() {
           <div className="panel-sub">
             {subs.length} borrowing compan{subs.length === 1 ? 'y' : 'ies'} as named in the lenders’ disclosures, {deals.length} food-manufacturing deals.
           </div>
+          <DealLineKey deals={deals} />
           <div style={{ maxHeight: 480, overflow: 'auto' }}>
             {subs.map(([company, ds]) => (
               <div className="pf-sub" key={company}>

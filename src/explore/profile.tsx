@@ -5,7 +5,7 @@ import { Tooltip, useTooltip } from '../components/ui'
 import type { Deal } from '../lib/data'
 import { usdAxis, usdM } from '../lib/format'
 import { useSize } from '../lib/hooks'
-import { lenderColor } from '../lib/tokens'
+import { bandLabel, lenderColor } from '../lib/tokens'
 import { bandChip } from './DealTable'
 
 /** Year bars: food-manufacturing money (muted blue) with Tier 1 (copper) in front; optional rule markers. */
@@ -110,6 +110,29 @@ export function DealLine({ d, showCompany = true }: { d: Deal; showCompany?: boo
       </span>
       <span className="band">{bandChip(d.band)}</span>
       <span className="n">{usdM(d.amount)}</span>
+    </div>
+  )
+}
+
+/** Key for the badges in a list of DealLines. */
+export function DealLineKey({ deals }: { deals: Deal[] }) {
+  const bands = [...new Set(deals.map((d) => d.band).filter((b): b is string => !!b))].sort()
+  const scf = deals.some((d) => d.tier1 && d.supply_chain)
+  return (
+    <div className="chart-key" role="note" aria-label="Key" style={{ margin: '0.4rem 0 0.6rem' }}>
+      <span className="chart-key-i">
+        <span className="chip" style={{ color: '#fff', background: '#B05A2B', borderColor: '#B05A2B', fontSize: '0.62rem', padding: '0 0.4rem' }}>T1</span>
+        Tier 1 deal: borrower is a UPF manufacturer
+      </span>
+      {scf && <span className="chart-key-i">SCF = supply-chain finance, a separate measure</span>}
+      {bands.length > 0 && <span className="chart-key-t">Band (NOVA 4 = ultra-processed):</span>}
+      {bands.map((b) => (
+        <span key={b} className="chart-key-i">
+          {bandChip(b)}
+          {bandLabel[b]?.replace(/^[A-E/]+: /, '') ?? b}
+        </span>
+      ))}
+      <span className="chart-key-i">Amounts: commitments, US$m at 2024 prices</span>
     </div>
   )
 }

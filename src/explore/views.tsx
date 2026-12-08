@@ -2,7 +2,7 @@
  * Linked explorer views: KPI tiles, parent-group bar list, regulation strip.
  */
 import { animate } from 'framer-motion'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { kpis, money, type Scope } from '../lib/aggregate'
 import { countryName, parentName, type Deal, type SiteData } from '../lib/data'
@@ -172,11 +172,36 @@ export function RegStrip({ data, deals, scope }: { data: SiteData; deals: Deal[]
           )
         })}
       </div>
-      <div className="map-legend" style={{ marginTop: 8 }}>
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><span style={{ width: 14, height: 8, background: '#9ED3CF', borderRadius: 2 }} />Voluntary</span>
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><span style={{ width: 14, height: 8, background: '#0F6E6E', borderRadius: 2 }} />Binding UPF rule in force</span>
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><span style={{ width: 9, height: 9, background: '#B05A2B', borderRadius: '50%' }} />Deal (sized by money)</span>
-      </div>
+    </div>
+  )
+}
+
+const sw = (bg: string, round = false, extra: CSSProperties = {}) => (
+  <span aria-hidden="true" style={{ display: 'inline-block', width: round ? 9 : 14, height: round ? 9 : 8, background: bg, borderRadius: round ? '50%' : 2, flex: 'none', ...extra }} />
+)
+
+/** Key for the conflict-of-interest grade colours (grade 0 = no evidence found). */
+export function GradeKey() {
+  return (
+    <div className="map-legend chart-key" role="note" aria-label="Key: conflict-of-interest grade">
+      <span className="chart-key-t">COI grade</span>
+      {[0, 1, 2, 3].map((g) => (
+        <span key={g} className="chart-key-i">
+          {sw(gradeColor[g], true, g === 0 ? { boxShadow: 'inset 0 0 0 1px #B9AE96' } : {})}
+          {g}: {gradeLabel[g]}
+        </span>
+      ))}
+    </div>
+  )
+}
+
+/** Key for the regulation strip: voluntary, binding, deal dots. */
+export function RegKey() {
+  return (
+    <div className="map-legend chart-key" role="note" aria-label="Key">
+      <span className="chart-key-i">{sw('#9ED3CF')}Voluntary measure only</span>
+      <span className="chart-key-i">{sw('#0F6E6E')}Binding UPF rule in force</span>
+      <span className="chart-key-i">{sw('#B05A2B', true)}One deal, in its approval year (size = money)</span>
     </div>
   )
 }

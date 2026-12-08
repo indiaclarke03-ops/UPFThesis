@@ -317,8 +317,56 @@ export function ParentPack({ data, step }: { data: SiteData; step: number }) {
           </g>
         </svg>
       )}
+      {nodes.length > 0 && (
+        <PackKey k={nodes[0].n.r / Math.sqrt(vmax)} ramp={ramp} step={step} />
+      )}
       <Tooltip tip={tip} />
       <PackDownload data={data} />
+    </div>
+  )
+}
+
+/** Size key drawn on the pack's own scale, plus what the colour means at this step. */
+function PackKey({ k, ramp, step }: { k: number; ramp: (v: number) => string; step: number }) {
+  const vals = [20, 100, 300]
+  const rs = vals.map((v) => Math.sqrt(v) * k)
+  const H = rs[2] * 2 + 4
+  let x = 2
+  const pos = rs.map((r) => {
+    const cx = x + r
+    x += r * 2 + 10
+    return cx
+  })
+  const colour =
+    step === 1
+      ? [['#B05A2B', 'The three largest groups']]
+      : step === 2
+        ? [
+            ['#B05A2B', 'Top five groups'],
+            ['#D98A55', 'Groups ranked 6–10'],
+          ]
+        : [[ramp(1000), 'Darker = more money']]
+  return (
+    <div className="chart-key" role="note" aria-label="Key" style={{ justifyContent: 'center', marginTop: 8 }}>
+      <span className="chart-key-i">
+        <svg width={x} height={H} aria-hidden="true">
+          {rs.map((r, i) => (
+            <g key={i}>
+              <circle cx={pos[i]} cy={H - 2 - r} r={r} fill="none" stroke="#9A8F7E" strokeWidth={1} />
+              <text x={pos[i]} y={H - 2 - r} dy="0.35em" textAnchor="middle" fontSize={r > 14 ? 10 : 8.5} fill="#5C2A12">
+                {`${vals[i]}m`}
+              </text>
+            </g>
+          ))}
+        </svg>
+        Circle area = core Tier 1 money (US$, 2024 prices)
+      </span>
+      {colour.map(([c, l]) => (
+        <span key={l} className="chart-key-i">
+          <span aria-hidden="true" style={{ width: 10, height: 10, borderRadius: '50%', background: c, display: 'inline-block' }} />
+          {l}
+        </span>
+      ))}
     </div>
   )
 }

@@ -8,7 +8,7 @@ import { countryName, parentName, useData, type RegEvent } from '../lib/data'
 import { usdBn, usdM } from '../lib/format'
 import { useSize } from '../lib/hooks'
 import { incomeColor } from '../lib/tokens'
-import { DealLine, ProfileLinks, YearBars } from '../explore/profile'
+import { DealLine, DealLineKey, ProfileLinks, YearBars } from '../explore/profile'
 import '../explore/explore.css'
 import './profile_pages.css'
 
@@ -171,7 +171,7 @@ export default function Country() {
       <div className="pf-grid even">
         <div className="panel">
           <h2>Regulation timeline</h2>
-          <div className="panel-sub">UPF rules in force, as used in the regulation test (one designated source per type of rule). Binding in deep teal, voluntary in pale teal.</div>
+          <div className="panel-sub">UPF rules in force, as used in the regulation test (one designated source per type of rule), 2005–2025.</div>
           <RegTimeline events={reg} deals={t1Deals.filter((d) => d.year != null).map((d) => ({ year: d.year!, v: d.t1 ?? d.sc_t1 ?? 0 }))} />
         </div>
         <div className="panel">
@@ -179,6 +179,7 @@ export default function Country() {
           <div className="panel-sub">
             {deals.length} food-manufacturing deals, largest first. Tier 1 deals are tagged. Each links to the lender’s disclosure.
           </div>
+          {deals.length > 0 && <DealLineKey deals={deals} />}
           <div style={{ maxHeight: 420, overflow: 'auto' }}>
             {deals.map((d) => (
               <DealLine key={d.id} d={d} />
@@ -255,6 +256,24 @@ function RegTimeline({ events, deals }: { events: RegEvent[]; deals: { year: num
               </text>
             ))}
           </svg>
+          <div className="chart-key" role="note" aria-label="Key" style={{ marginTop: 10 }}>
+            <span className="chart-key-i">
+              <span aria-hidden="true" style={{ width: 14, height: 8, borderRadius: 2, background: '#0F6E6E', display: 'inline-block' }} />
+              Binding rule in force
+            </span>
+            <span className="chart-key-i">
+              <span aria-hidden="true" style={{ width: 14, height: 8, borderRadius: 2, background: '#9ED3CF', display: 'inline-block' }} />
+              Voluntary measure
+            </span>
+            <span className="chart-key-i">
+              <span aria-hidden="true" style={{ width: 9, height: 9, borderRadius: '50%', background: '#0F6E6E', display: 'inline-block' }} />
+              Year the rule started
+            </span>
+            <span className="chart-key-i">
+              <span aria-hidden="true" style={{ width: 10, height: 10, borderRadius: '50%', background: '#B05A2B', opacity: 0.75, display: 'inline-block' }} />
+              One Tier 1 deal in its approval year (size = money)
+            </span>
+          </div>
         </>
       )}
       <Tooltip tip={tip} />

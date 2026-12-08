@@ -657,6 +657,30 @@ svg text {
   }
 }
 
+/* ------------------------------------------------------------- chart keys */
+.chart-key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.9rem;
+  font-size: 0.72rem;
+  line-height: 1.3;
+  color: var(--muted);
+}
+.chart-key-t {
+  font-weight: 600;
+  color: var(--ink, #14213d);
+}
+.chart-key-i {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.board-legend {
+  flex: none;
+  margin: -0.15rem 0 0.5rem;
+}
+
 /* --------------------------------------------------------- reduced motion */
 @media (prefers-reduced-motion: reduce) {
   html {

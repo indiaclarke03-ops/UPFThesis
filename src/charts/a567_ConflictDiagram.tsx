@@ -30,6 +30,9 @@ export function ConflictDiagram() {
           <marker id="a567-arrow-copper" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
             <path d="M0,0 L10,5 L0,10 z" fill="#B05A2B" />
           </marker>
+          <marker id="a567-arrow-navy" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#1F3864" />
+          </marker>
         </defs>
         {/* governments */}
         <m.g {...fade(0.0)}>
@@ -72,7 +75,7 @@ export function ConflictDiagram() {
           </text>
         </m.g>
         {/* own */}
-        <m.path d="M 150 210 C 170 265, 220 273, 280 273" fill="none" stroke="#1F3864" strokeWidth={2.5} markerEnd="url(#a567-arrow-teal)" {...draw(0.5)} style={{ stroke: '#1F3864' }} />
+        <m.path d="M 150 210 C 170 265, 220 273, 280 273" fill="none" stroke="#1F3864" strokeWidth={2.5} markerEnd="url(#a567-arrow-navy)" {...draw(0.5)} style={{ stroke: '#1F3864' }} />
         <m.g {...fade(0.77)}>
           <text x={192} y={300} textAnchor="middle" fontSize={13} fontWeight={650} fill="#1F3864">
             own
