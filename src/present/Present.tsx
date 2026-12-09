@@ -1,8 +1,8 @@
 /**
  * Present: the thesis as one page of full-screen sections, inside the normal
  * site (same nav). Scroll, or use the arrow keys, and each section snaps into
- * place and fits on one screen. Order: title map → what I tested → research
- * design → the loop → its five parts and centre → limitations and future research.
+ * place and fits on one screen. Order: title map → what I tested → what we
+ * know and the gap → research design → the loop → its five parts and centre → limitations and future research.
  * Clicking a part of the loop scrolls to its section; each part has a button
  * back up to the loop. A side index jumps to any section.
  *
@@ -21,6 +21,7 @@ import {
   CloseSlide,
   DesignSlide,
   FirmsSlide,
+  GapSlide,
   LendersSlide,
   LoopSlide,
   ORDER,
@@ -39,10 +40,11 @@ const NAV_H = 56
 const SECTIONS: { id: SlideId; label: string; dark?: boolean }[] = [
   { id: 'title', label: 'Title', dark: true },
   { id: 'question', label: 'What I tested' },
+  { id: 'gap', label: 'What we know, and the gap' },
   { id: 'design', label: 'Research design' },
   { id: 'loop', label: 'The loop', dark: true },
   { id: 'lenders', label: '1 · Lenders fund' },
-  { id: 'firms', label: '2 · Firms expand' },
+  { id: 'firms', label: '2 · Money concentrates' },
   { id: 'regulate', label: '3 · Governments regulate' },
   { id: 'push', label: '4 · Industry pushes back' },
   { id: 'again', label: '5 · Lending continues' },
@@ -170,6 +172,8 @@ export default function Present() {
         return <TitleSlide data={data} />
       case 'question':
         return <QuestionSlide />
+      case 'gap':
+        return <GapSlide />
       case 'design':
         return <DesignSlide data={data} />
       case 'loop':
@@ -198,12 +202,7 @@ export default function Present() {
           {body(s.id)}
           {isPart(s.id) && (
             <button type="button" className="pv-back" onClick={() => go('loop')}>
-              <span aria-hidden="true">↑</span> Back to the loop
-            </button>
-          )}
-          {s.id === 'title' && (
-            <button type="button" className="ps-cue" onClick={() => go('question')}>
-              Scroll or press → <span aria-hidden="true">↓</span>
+              <span aria-hidden="true">↑</span> <span className="sr-only">Back to the</span> Loop
             </button>
           )}
         </Section>

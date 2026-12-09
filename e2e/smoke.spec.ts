@@ -104,10 +104,30 @@ test('present: every section renders, passes axe, and keeps the guardrails', asy
   page.on('pageerror', (e) => errors.push(String(e)))
   await page.goto('#/present')
   await page.waitForLoadState('networkidle')
-  for (const s of ['title', 'question', 'design', 'loop', 'lenders', 'firms', 'regulate', 'push', 'again', 'centre', 'close']) {
+  for (const s of ['title', 'question', 'gap', 'design', 'loop', 'lenders', 'firms', 'regulate', 'push', 'again', 'centre', 'close']) {
     await page.locator(`#p-${s}`).scrollIntoViewIfNeeded()
     await page.waitForTimeout(1800) // let entrance animations finish before checking contrast
     await expect(page.locator(`#p-${s} [data-slide-h]`)).toBeVisible()
+    // presentation guide: no text under 22pt. 22pt on a 540pt-high slide = 36.7px on the 900px grid.
+    const bad = await page.locator(`#p-${s} .ps-canvas`).evaluate((root) => {
+      const out: string[] = []
+      const box = root.getBoundingClientRect()
+      const k = box.width / 1600
+      const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
+      while (walk.nextNode()) {
+        const text = walk.currentNode.textContent!.trim()
+        const el = walk.currentNode.parentElement!
+        if (!text || el.closest('.sr-only')) continue
+        const size = parseFloat(getComputedStyle(el).fontSize)
+        if (size < 36.7) out.push(`small (${size}px): ${text}`)
+        const range = document.createRange()
+        range.selectNodeContents(walk.currentNode)
+        const r = range.getBoundingClientRect()
+        if (r.left < box.left + 20 * k || r.right > box.right - 20 * k || r.top < box.top + 10 * k || r.bottom > box.bottom - 10 * k) out.push(`outside the section: ${text}`)
+      }
+      return out
+    })
+    expect(bad, s).toEqual([])
   }
   const res = await new AxeBuilder({ page }).analyze()
   const serious = res.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
@@ -127,8 +147,8 @@ test('present: a loop part scrolls to its section and back to the loop', async (
   await page.waitForTimeout(1000) // let the deep-link jump settle
   await loop.getByRole('button', { name: /Governments regulate/ }).click()
   await expect(page.locator('#p-regulate [data-slide-h]')).toBeInViewport({ ratio: 0.99 })
-  await expect(page.getByText(/95% CI −0\.69 to \+3\.13/)).toBeVisible()
-  await page.locator('#p-regulate').getByRole('button', { name: /Back to the loop/ }).click()
+  await expect(page.getByRole('img', { name: /95% CI −0\.69 to \+3\.13.*p = 0\.21/ })).toBeVisible()
+  await page.locator('#p-regulate').getByRole('button', { name: /Back to the loop/i }).click()
   await expect(loop.getByRole('heading', { name: /reinforcing loop/i })).toBeInViewport()
   // → steps to the next section
   await page.waitForTimeout(800)
