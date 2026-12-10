@@ -1,8 +1,8 @@
 /**
  * Present: the thesis as one page of full-screen sections, inside the normal
  * site (same nav). Scroll, or use the arrow keys, and each section snaps into
- * place and fits on one screen. Order: title map → what I tested → what we
- * know and the gap → research design → the loop → its five parts and centre → limitations and future research.
+ * place and fits on one screen. Order: title map → research question →
+ * background → research design → the loop → its five parts and centre → limitations and future research.
  * Clicking a part of the loop scrolls to its section; each part has a button
  * back up to the loop. A side index jumps to any section.
  *
@@ -24,6 +24,7 @@ import {
   GapSlide,
   LendersSlide,
   LoopSlide,
+  MiniLoop,
   ORDER,
   PushSlide,
   QuestionSlide,
@@ -39,8 +40,8 @@ const NAV_H = 56
 
 const SECTIONS: { id: SlideId; label: string; dark?: boolean }[] = [
   { id: 'title', label: 'Title', dark: true },
-  { id: 'question', label: 'What I tested' },
-  { id: 'gap', label: 'What we know, and the gap' },
+  { id: 'question', label: 'Research question' },
+  { id: 'gap', label: 'Background' },
   { id: 'design', label: 'Research design' },
   { id: 'loop', label: 'The loop', dark: true },
   { id: 'lenders', label: '1 · Lenders fund' },
@@ -177,7 +178,7 @@ export default function Present() {
       case 'design':
         return <DesignSlide data={data} />
       case 'loop':
-        return <LoopSlide data={data} seen={shown} onOpen={go} />
+        return <LoopSlide seen={shown} onOpen={go} />
       case 'lenders':
         return <LendersSlide data={data} />
       case 'firms':
@@ -201,8 +202,9 @@ export default function Present() {
         <Section key={s.id} id={s.id} label={s.label} dark={s.dark} fit={fit}>
           {body(s.id)}
           {isPart(s.id) && (
-            <button type="button" className="pv-back" onClick={() => go('loop')}>
-              <span aria-hidden="true">↑</span> <span className="sr-only">Back to the</span> Loop
+            <button type="button" className="pv-back" title="Back to the loop" onClick={() => go('loop')}>
+              <MiniLoop part={s.id} />
+              <span className="sr-only">Back to the loop</span>
             </button>
           )}
         </Section>
