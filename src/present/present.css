@@ -257,23 +257,19 @@ html.ps-snap {
   left: var(--pad);
   top: 50%;
   translate: 0 -50%;
-  width: 760px;
+  width: 880px;
 }
 .pv-title-h {
   font-family: var(--serif);
-  font-size: 108px;
-  line-height: 0.98;
+  font-size: 74px;
+  line-height: 1.1;
   letter-spacing: -0.025em;
   font-weight: 560;
   margin: 0;
   outline: none;
 }
-.pv-slide .pv-title-sub {
-  margin-top: 30px;
-  font-family: var(--serif);
-  font-size: 36px;
-  line-height: 1.25;
-  color: var(--copper-light);
+.pv-title-h span {
+  display: block;
 }
 .pv-slide .pv-title-by {
   margin-top: 64px;
@@ -949,11 +945,7 @@ html.ps-snap {
   width: auto;
 }
 .ps-free .pv-title-h {
-  font-size: 46px;
-}
-.ps-free .pv-slide .pv-title-sub {
-  margin-top: 16px;
-  font-size: 20px;
+  font-size: 33px;
 }
 .ps-free .pv-slide .pv-title-by {
   margin-top: 28px;

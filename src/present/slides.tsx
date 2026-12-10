@@ -86,9 +86,11 @@ export function TitleSlide({ data }: { data: SiteData }) {
       <div className="pv-title-shade" aria-hidden="true" />
       <div className="pv-title-text">
         <h1 className="pv-title-h" tabIndex={-1} data-slide-h>
-          Funding What We Regulate
+          {/* break after each comma, so no phrase is split */}
+          {data.meta.title.split(/(?<=,) /).map((line) => (
+            <span key={line}>{line} </span>
+          ))}
         </h1>
-        <p className="pv-title-sub">{data.meta.title}</p>
         <p className="pv-title-by">
           <strong>{data.meta.author}</strong>
           <br />
