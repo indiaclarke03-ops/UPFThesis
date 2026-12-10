@@ -17,12 +17,12 @@ const HeroMap = lazy(() => import('../charts/a012_HeroMap').then((x) => ({ defau
 export type PartId = 'lenders' | 'firms' | 'regulate' | 'push' | 'again' | 'centre'
 export type SlideId = 'title' | 'question' | 'gap' | 'design' | 'loop' | 'close' | PartId
 
-const LOOP: { id: PartId; title: string; deg: number; tone: string }[] = [
-  { id: 'lenders', title: 'Public lenders fund UPF makers', deg: 270, tone: 'is-money' },
-  { id: 'firms', title: 'Money concentrates in a few firms', deg: 342, tone: 'is-money' },
-  { id: 'regulate', title: 'Governments regulate', deg: 54, tone: 'is-rule' },
-  { id: 'push', title: 'Industry pushes back', deg: 126, tone: 'is-push' },
-  { id: 'again', title: 'Lending continues', deg: 198, tone: 'is-money' },
+const LOOP: { id: PartId; title: string; deg: number; color: string }[] = [
+  { id: 'lenders', title: 'Public lenders fund UPF makers', deg: 270, color: '#B05A2B' },
+  { id: 'firms', title: 'Money concentrates in a few firms', deg: 342, color: '#8F6A0E' },
+  { id: 'regulate', title: 'Governments regulate', deg: 54, color: '#0F6E6E' },
+  { id: 'push', title: 'Industry pushes back', deg: 126, color: '#9C3B3F' },
+  { id: 'again', title: 'Lending continues', deg: 198, color: '#5E4B9E' },
 ]
 export const ORDER: PartId[] = ['lenders', 'firms', 'regulate', 'push', 'again', 'centre']
 
@@ -517,7 +517,7 @@ export function LoopSlide({ seen, onOpen }: { seen: Set<PartId>; onOpen: (id: Pa
         {LOOP.map((p) => {
           const pos = at(p.deg)
           return (
-            <button key={p.id} type="button" className={`pv-node ${p.tone} ${seen.has(p.id) ? 'is-done' : ''}`} style={{ left: pos.x, top: pos.y }} onClick={() => onOpen(p.id)}>
+            <button key={p.id} type="button" className={`pv-node ${seen.has(p.id) ? 'is-done' : ''}`} style={{ left: pos.x, top: pos.y, backgroundColor: p.color }} onClick={() => onOpen(p.id)}>
               {p.title}
             </button>
           )
@@ -535,8 +535,8 @@ export function MiniLoop({ part }: { part: PartId }) {
   return (
     <svg viewBox="0 0 60 44" aria-hidden="true">
       <ellipse cx={30} cy={22} rx={23} ry={15} fill="none" stroke="currentColor" strokeOpacity={0.45} strokeWidth={1.5} />
-      {[...LOOP.map((p) => ({ id: p.id, x: 30 + 23 * Math.cos((p.deg * Math.PI) / 180), y: 22 + 15 * Math.sin((p.deg * Math.PI) / 180) })), { id: 'centre', x: 30, y: 22 }].map((p) => (
-        <circle key={p.id} cx={p.x} cy={p.y} r={p.id === part ? 6 : 3} fill={p.id === part ? '#DC7638' : 'currentColor'} />
+      {[...LOOP.map((p) => ({ id: p.id, x: 30 + 23 * Math.cos((p.deg * Math.PI) / 180), y: 22 + 15 * Math.sin((p.deg * Math.PI) / 180), color: p.color })), { id: 'centre', x: 30, y: 22, color: '#DC7638' }].map((p) => (
+        <circle key={p.id} cx={p.x} cy={p.y} r={p.id === part ? 6 : 3} fill={p.id === part ? p.color : 'currentColor'} />
       ))}
     </svg>
   )

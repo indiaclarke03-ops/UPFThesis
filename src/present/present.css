@@ -772,17 +772,12 @@ html.ps-snap {
   cursor: pointer;
   box-shadow:
     0 0 0 10px #0d1830,
-    0 0 70px rgba(220, 118, 56, 0.28);
+    0 0 60px rgba(233, 228, 218, 0.12);
   transition: transform 0.3s var(--ease);
 }
-.pv-node.is-money {
-  background: radial-gradient(circle at 35% 28%, #c4683a, #9a4a1f 75%);
-}
-.pv-node.is-rule {
-  background: radial-gradient(circle at 35% 28%, #17807f, #0a5555 75%);
-}
-.pv-node.is-push {
-  background: radial-gradient(circle at 35% 28%, #a9483c, #6b2022 75%);
+/* each part has its own colour (set inline); the sheen only adds depth */
+.pv-node:not(.is-centre) {
+  background-image: radial-gradient(circle at 35% 28%, rgba(255, 255, 255, 0.1), rgba(0, 0, 0, 0.24) 80%);
 }
 .pv-node.is-centre {
   background: rgba(11, 20, 38, 0.5);
