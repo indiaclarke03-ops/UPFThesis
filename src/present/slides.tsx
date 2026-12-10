@@ -130,18 +130,18 @@ export function QuestionSlide() {
   )
 }
 
-/* ---------------------------------------------------------------- background (thesis Part II; every claim keeps its thesis citation) */
+/* ---------------------------------------------------------------- background (thesis Part II; claims keep their thesis citations; the last limit is the thesis's own) */
 const KNOWN = [
   { k: 'NOVA system', t: 'Groups foods by the extent and purpose of industrial processing. UPFs, such as soft drinks, are group 4.', c: 'Monteiro et al. 2019' },
   { k: 'Health', t: 'UPF consumption is associated with higher risks of multiple chronic diseases.', c: 'Liu et al. 2026' },
   { k: 'UPF transition', t: 'Global UPF sales rose from $1.5 trillion in 2009 to $1.9 trillion in 2023.', c: 'Baker et al. 2025' },
   { k: 'Corporate power', t: 'The eight largest manufacturers held 42% of the industry’s assets in 2021.', c: 'Baker et al. 2025' },
-  { k: 'Regulation', t: '14 countries use NOVA in their dietary guidelines, but binding measures are considered more effective.', c: 'Monteiro et al. 2026; Scrinis et al. 2025' },
+  { k: 'Regulation', t: 'Warning labels, sugary drink taxes and limits on marketing to children are increasing. Binding rules are considered more effective than voluntary ones.', c: 'Scrinis et al. 2025' },
 ]
-const LIMITS = [
+const LIMITS: { t: string; c?: string }[] = [
   { t: 'There is a gap in research on financial actors, including development banks.', c: 'Slater et al. 2024' },
   { t: 'Development finance institutions are “insufficiently transparent”.', c: 'Publish What You Fund 2023' },
-  { t: 'No existing dataset has linked development finance to UPF firms.', c: 'This thesis, Part III' },
+  { t: 'No existing dataset has linked development finance to UPF firms.' },
 ]
 export function GapSlide() {
   return (
@@ -164,8 +164,8 @@ export function GapSlide() {
         <h3>Where research is limited</h3>
         <ul>
           {LIMITS.map((x) => (
-            <li key={x.c}>
-              {x.t} <cite>{x.c}</cite>
+            <li key={x.t}>
+              {x.t} {x.c && <cite>{x.c}</cite>}
             </li>
           ))}
         </ul>
@@ -433,6 +433,29 @@ export function CentreSlide({ data }: { data: SiteData }) {
 }
 
 /* ---------------------------------------------------------------- close */
+const LIMITATIONS = [
+  ['Commitments only', 'Amounts agreed, not amounts paid out'],
+  ['Hidden lending', '25–56% of each lender’s money goes through banks and funds that do not name borrowers'],
+  ['Classification', 'The 20% of sales cut-off sometimes took judgement'],
+  ['Uneven evidence', 'Regional firms’ lobbying is less well documented'],
+  ['Association, not causation', '52 countries and a short period before regulation'],
+]
+const FUTURE = [
+  ['Longer time period', 'Repeat the test with data from before 2010'],
+  ['Low-income countries', 'Include more, as UPF markets are still growing there'],
+  ['Opposition and funding', 'Do firms that oppose regulation receive more?'],
+  ['Other sectors', 'Test for the same gap outside food'],
+]
+const Points = ({ items }: { items: string[][] }) => (
+  <ul className="pv-pts">
+    {items.map(([k, t]) => (
+      <li key={k}>
+        <strong>{k}</strong>
+        {t}
+      </li>
+    ))}
+  </ul>
+)
 export function CloseSlide() {
   return (
     <div className="pv-slide pv-split pv-close">
@@ -440,21 +463,11 @@ export function CloseSlide() {
         <h2 className="pv-h" tabIndex={-1} data-slide-h>
           Limitations
         </h2>
-        <ul>
-          <li>Amounts are commitments, not money paid out</li>
-          <li>25–56% of each lender’s commitments go through banks and funds that do not name the final borrower</li>
-          <li>Deciding which firms count as UPF manufacturers involved judgement</li>
-          <li>Regional firms’ lobbying is less well documented</li>
-          <li>The test covers 52 countries and shows association, not causation</li>
-        </ul>
+        <Points items={LIMITATIONS} />
       </div>
       <div className="pv-split-b">
         <h2 className="pv-h">Future research</h2>
-        <ul>
-          <li>Repeat the test with data from before 2010 and more low-income countries</li>
-          <li>Test whether firms that oppose regulation receive more public money</li>
-          <li>Apply the approach to other sectors</li>
-        </ul>
+        <Points items={FUTURE} />
       </div>
     </div>
   )
