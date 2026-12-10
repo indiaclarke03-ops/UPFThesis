@@ -28,6 +28,7 @@ import {
   ORDER,
   PushSlide,
   QuestionSlide,
+  REVEALS,
   RegulateSlide,
   TitleSlide,
   type PartId,
@@ -95,6 +96,19 @@ export default function Present() {
   const [active, setActive] = useState<SlideId>('title')
   const [shown, setShown] = useState<Set<PartId>>(() => new Set())
 
+  // findings already revealed (see REVEALS in slides.tsx)
+  const [opened, setOpened] = useState<Set<SlideId>>(() => new Set())
+  const openedRef = useRef(opened)
+  openedRef.current = opened
+  const reveal = useCallback((id: SlideId, on = true) => {
+    setOpened((s) => {
+      const n = new Set(s)
+      if (on) n.add(id)
+      else n.delete(id)
+      return n
+    })
+  }, [])
+
   // snap scrolling on this page only
   useEffect(() => {
     if (fit.free) return
@@ -102,10 +116,16 @@ export default function Present() {
     return () => document.documentElement.classList.remove('ps-snap')
   }, [fit.free])
 
+  // where a jump is heading, so a key pressed mid-scroll acts on that section
+  const heading = useRef<SlideId | null>(null)
   const go = useCallback(
     (id: SlideId) => {
       const el = document.getElementById(`p-${id}`)
       if (!el) return
+      heading.current = id
+      window.setTimeout(() => {
+        if (heading.current === id) heading.current = null
+      }, 1500)
       el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
       // move focus with the reader (keyboard and screen-reader users)
       window.setTimeout(() => el.querySelector<HTMLElement>('[data-slide-h]')?.focus({ preventScroll: true }), reduce ? 0 : 650)
@@ -131,6 +151,7 @@ export default function Present() {
           if (!e.isIntersecting) continue
           const id = e.target.getAttribute('data-sec') as SlideId
           setActive(id)
+          if (heading.current === id) heading.current = null
           window.clearTimeout(timer)
           if (isPart(id)) timer = window.setTimeout(() => setShown((s) => (s.has(id) ? s : new Set(s).add(id))), 700)
         }
@@ -144,7 +165,7 @@ export default function Present() {
     }
   }, [data, fit.free])
 
-  // → / ← step through sections; Esc from a part goes back to the loop (↓, Space, PageDown scroll natively)
+  // → / ← (and a clicker's PageDown / PageUp) reveal or hide a finding, then step through sections; Esc from a part goes back to the loop (↓ and Space scroll natively)
   const activeRef = useRef(active)
   activeRef.current = active
   useEffect(() => {
@@ -152,22 +173,32 @@ export default function Present() {
       if (e.metaKey || e.ctrlKey || e.altKey) return
       const t = e.target as HTMLElement
       if (t.closest('input, textarea, select, [role="tab"]')) return
-      const i = SECTIONS.findIndex((s) => s.id === activeRef.current)
-      if (e.key === 'ArrowRight' && i < SECTIONS.length - 1) {
+      const id = heading.current ?? activeRef.current
+      const i = SECTIONS.findIndex((s) => s.id === id)
+      const fwd = e.key === 'ArrowRight' || e.key === 'PageDown'
+      const back = e.key === 'ArrowLeft' || e.key === 'PageUp'
+      if (fwd && REVEALS.includes(id) && !openedRef.current.has(id)) {
+        e.preventDefault()
+        reveal(id)
+      } else if (back && openedRef.current.has(id)) {
+        e.preventDefault()
+        reveal(id, false)
+      } else if (fwd && i < SECTIONS.length - 1) {
         e.preventDefault()
         go(SECTIONS[i + 1].id)
-      } else if (e.key === 'ArrowLeft' && i > 0) {
+      } else if (back && i > 0) {
         e.preventDefault()
         go(SECTIONS[i - 1].id)
-      } else if (e.key === 'Escape' && isPart(activeRef.current)) go('loop')
+      } else if (e.key === 'Escape' && isPart(id)) go('loop')
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [go])
+  }, [go, reveal])
 
   if (!data) return <div className="ps-sec ps-dark" aria-busy="true" />
 
   const body = (id: SlideId): ReactNode => {
+    const step = { open: opened.has(id), onOpen: () => reveal(id) }
     switch (id) {
       case 'title':
         return <TitleSlide data={data} />
@@ -176,19 +207,19 @@ export default function Present() {
       case 'gap':
         return <GapSlide />
       case 'design':
-        return <DesignSlide data={data} />
+        return <DesignSlide />
       case 'loop':
         return <LoopSlide seen={shown} onOpen={go} />
       case 'lenders':
-        return <LendersSlide data={data} />
+        return <LendersSlide data={data} {...step} />
       case 'firms':
-        return <FirmsSlide data={data} />
+        return <FirmsSlide data={data} {...step} />
       case 'regulate':
-        return <RegulateSlide data={data} />
+        return <RegulateSlide data={data} {...step} />
       case 'push':
-        return <PushSlide data={data} />
+        return <PushSlide data={data} {...step} />
       case 'again':
-        return <AgainSlide data={data} />
+        return <AgainSlide data={data} {...step} />
       case 'centre':
         return <CentreSlide data={data} />
       case 'close':

@@ -5,8 +5,8 @@
  *
  * Each section is one idea and one picture. Detail is spoken, not printed.
  */
-import { lazy, Suspense, type ReactNode } from 'react'
-import { parentName, type SiteData } from '../lib/data'
+import { Fragment, lazy, Suspense, useState, type ReactNode } from 'react'
+import { countryName, parentName, type SiteData } from '../lib/data'
 import { pct, usdBn, usdM } from '../lib/format'
 import { gradeColor } from '../lib/tokens'
 import { useReducedMotion } from '../lib/hooks'
@@ -30,11 +30,31 @@ export const ORDER: PartId[] = ['lenders', 'firms', 'regulate', 'push', 'again',
 function Head({ title, sub }: { title: ReactNode; sub?: ReactNode }) {
   return (
     <header className="pv-head">
-      <h2 className="pv-h" tabIndex={-1} data-slide-h>
+      <h2 className="pv-h" tabIndex={-1} data-slide-h aria-live="polite">
         {title}
       </h2>
       {sub && <p className="pv-sub">{sub}</p>}
     </header>
+  )
+}
+/**
+ * Sections that open on a question or a first look and reveal the finding on a
+ * click (or the → key). Present.tsx holds the step, so a clicker works too.
+ */
+export const REVEALS: SlideId[] = ['lenders', 'firms', 'regulate', 'push', 'again']
+export interface Step {
+  open: boolean
+  onOpen: () => void
+}
+/** the button, then what it reveals, in the same space so nothing jumps */
+function Reveal({ open, onOpen, label, children }: Step & { label: string; children: ReactNode }) {
+  return (
+    <div className={`pv-reveal ${open ? 'is-open' : ''}`}>
+      <button type="button" className="pv-show" onClick={onOpen} disabled={open} aria-hidden={open}>
+        {label}
+      </button>
+      <div className="pv-reveal-body">{children}</div>
+    </div>
   )
 }
 /** a colour swatch, an amount and what it stands for */
@@ -110,38 +130,44 @@ export function QuestionSlide() {
   )
 }
 
-/* ---------------------------------------------------------------- background (thesis Part II) */
+/* ---------------------------------------------------------------- background (thesis Part II; every claim keeps its thesis citation) */
+const KNOWN = [
+  { k: 'NOVA system', t: 'Groups foods by the extent and purpose of industrial processing. UPFs, such as soft drinks, are group 4.', c: 'Monteiro et al. 2019' },
+  { k: 'Health', t: 'UPF consumption is associated with higher risks of multiple chronic diseases.', c: 'Liu et al. 2026' },
+  { k: 'UPF transition', t: 'Global UPF sales rose from $1.5 trillion in 2009 to $1.9 trillion in 2023.', c: 'Baker et al. 2025' },
+  { k: 'Corporate power', t: 'The eight largest manufacturers held 42% of the industry’s assets in 2021.', c: 'Baker et al. 2025' },
+  { k: 'Regulation', t: '14 countries use NOVA in their dietary guidelines, but binding measures are considered more effective.', c: 'Monteiro et al. 2026; Scrinis et al. 2025' },
+]
+const LIMITS = [
+  { t: 'There is a gap in research on financial actors, including development banks.', c: 'Slater et al. 2024' },
+  { t: 'Development finance institutions are “insufficiently transparent”.', c: 'Publish What You Fund 2023' },
+  { t: 'No existing dataset has linked development finance to UPF firms.', c: 'This thesis, Part III' },
+]
 export function GapSlide() {
   return (
-    <div className="pv-slide pv-split">
+    <div className="pv-slide pv-split pv-back2">
       <div className="pv-split-a">
         <Head title="Background" />
         <h3>What is already known</h3>
         <dl className="pv-known">
-          <dt>Health</dt>
-          <dd>
-            Ultra-processed foods (UPFs), such as soft drinks and packaged snacks, are associated with 32 health outcomes. <cite>Lane et al. 2024</cite>
-          </dd>
-          <dt>Markets</dt>
-          <dd>
-            Global sales grew from $1.5 trillion in 2009 to $1.9 trillion in 2023. <cite>Baker et al. 2025</cite>
-          </dd>
-          <dt>Corporate power</dt>
-          <dd>
-            Eight companies held 42% of the industry’s assets in 2021. <cite>Baker et al. 2025</cite>
-          </dd>
-          <dt>Governments</dt>
-          <dd>They regulate UPFs, but also own development banks that finance UPF companies.</dd>
+          {KNOWN.map((x) => (
+            <Fragment key={x.k}>
+              <dt>{x.k}</dt>
+              <dd>
+                {x.t} <cite>{x.c}</cite>
+              </dd>
+            </Fragment>
+          ))}
         </dl>
       </div>
       <div className="pv-split-b">
         <h3>Where research is limited</h3>
         <ul>
-          <li>Research on the money behind UPFs is limited to private finance.</li>
-          <li>
-            Development banks are “insufficiently transparent” about their investments. <cite>Publish What You Fund 2023</cite>
-          </li>
-          <li>No existing dataset has linked development finance to UPF firms.</li>
+          {LIMITS.map((x) => (
+            <li key={x.c}>
+              {x.t} <cite>{x.c}</cite>
+            </li>
+          ))}
         </ul>
       </div>
     </div>
@@ -155,7 +181,7 @@ const METHODS = [
   { q: 'Q3', m: 'Difference-in-differences', d: ['Regulation: GFRP, WHO and NOURISHING', 'Population and GDP: World Bank'] },
   { q: 'Q4', m: 'Grading firms’ opposition, 0 to 3', d: ['Lighthouse Reports lawsuit data', 'Lobbying and trade association records'] },
 ]
-export function DesignSlide({ data }: { data: SiteData }) {
+export function DesignSlide() {
   return (
     <div className="pv-slide pv-design">
       <Head title="Research design" sub="A new dataset of development bank deals, 2010–2025, with case studies of Turkey and Mexico" />
@@ -176,21 +202,11 @@ export function DesignSlide({ data }: { data: SiteData }) {
       <section className="pv-coding">
         <div>
           <h3>How I coded UPF manufacturers</h3>
-          <p>I estimated how much of each firm’s sales come from ultra-processed products, using Euromonitor, company product lists and lender descriptions.</p>
+          <p>By the share of their sales that is ultra-processed (Euromonitor, product lists, lender descriptions)</p>
         </div>
-        <div>
-          <div className="pv-scale" aria-hidden="true">
-            <span>Under 20%</span>
-            <span>20% of sales or more</span>
-          </div>
-          <div className="pv-scale-l">
-            <span>
-              <span className="sr-only">Under 20% of sales: </span>Not counted
-            </span>
-            <span>
-              <span className="sr-only">20% of sales or more: </span>Counted: {data.results.computed.t1_deals} of 663 deals
-            </span>
-          </div>
+        <div className="pv-scale">
+          <span>Under 20%: not counted</span>
+          <span>20% or more: counted</span>
         </div>
       </section>
     </div>
@@ -198,80 +214,102 @@ export function DesignSlide({ data }: { data: SiteData }) {
 }
 
 /* ---------------------------------------------------------------- 1 lenders */
-export function LendersSlide({ data }: { data: SiteData }) {
+export function LendersSlide({ data, open, onOpen }: { data: SiteData } & Step) {
   const c = data.results.computed
   const named = c.h1.All.m1
   const rest = c.t1_core_usd_m - named
   return (
     <div className="pv-slide">
       <Head
-        title={<>Four public lenders committed at least {usdBn(c.t1_core_usd_m)} to UPF manufacturers</>}
+        title={open ? <>Classifying every borrower finds at least {usdBn(c.t1_core_usd_m)}, almost seven times the amount</> : <>Searching lender disclosures for the 30 largest food companies finds {usdM(named, 0)}</>}
         sub={
           <>
-            {c.t1_deals} deals in {c.n_countries} countries, 2010–2025. Each square is US$10 million.
+            {open ? `${c.t1_deals} deals by four lenders in ${c.n_countries} countries` : `${c.h1.All.deals_named} deals by four lenders`}, 2010–2025. Each square is US$10 million.
           </>
         }
       />
       <MoneyGrid
-        label={`${usdM(named, 0)} of ${usdBn(c.t1_core_usd_m)} went to companies on the top-30 list.`}
+        label={open ? `${usdM(named, 0)} of ${usdBn(c.t1_core_usd_m)} went to companies on the top-30 list.` : `${usdM(named, 0)} went to companies on the top-30 list.`}
         parts={[
           { key: 'named', value: named, color: COPPER },
-          { key: 'rest', value: rest, color: SAND },
+          { key: 'rest', value: rest, color: SAND, hidden: !open },
         ]}
       />
-      <ul className="pv-amounts" style={{ gridTemplateColumns: '1fr 1fr' }}>
-        <Amount color={COPPER} n={usdM(named, 0)}>
-          About one in seven dollars: the borrower is one of the 30 largest food companies
-        </Amount>
-        <Amount color={SAND} n={usdBn(rest)}>
-          Found only by classifying every borrower, mostly national and regional firms
-        </Amount>
-      </ul>
+      <Reveal open={open} onOpen={onOpen} label="Classify every borrower">
+        <ul className="pv-amounts" style={{ gridTemplateColumns: '1fr 1fr' }}>
+          <Amount color={COPPER} n={usdM(named, 0)}>
+            About one in seven dollars: the borrower is one of the 30 largest food companies
+          </Amount>
+          <Amount color={SAND} n={usdBn(rest)}>
+            Found only by classifying every borrower, mostly national and regional firms
+          </Amount>
+        </ul>
+      </Reveal>
     </div>
   )
 }
 
 /* ---------------------------------------------------------------- 2 firms */
-const SHORT: Record<string, string> = { 'Yildiz Holding (Ulker/pladis)': 'Yıldız (Ülker)', FrieslandCampina: 'Friesland­Campina' }
+const SHORT: Record<string, string> = { 'Yildiz Holding (Ulker/pladis)': 'Yıldız (Ülker)', FrieslandCampina: 'Friesland\u00adCampina' }
 const short = (p: string) => SHORT[p] ?? parentName(p).replace(/\s*\(.*\)$/, '').replace(/(-RFL)? Group$/, '')
-export function FirmsSlide({ data }: { data: SiteData }) {
+export function FirmsSlide({ data, open, onOpen }: { data: SiteData } & Step) {
+  const [picked, setPicked] = useState<string | null>(null)
   const c = data.results.computed
   const firms = [...data.firms].sort((a, b) => b.t1 - a.t1)
   const top = firms.slice(0, 10)
   const rest = firms.slice(10)
+  const f = open && picked ? data.firmByParent.get(picked) : undefined
+  const pick = (k: string) => setPicked((p) => (p === k ? null : k))
+  const tile = (x: (typeof firms)[number]) => ({ key: x.parent, label: parentName(x.parent), value: x.t1 })
   return (
     <div className="pv-slide">
-      <Head title={<>Ten company groups received {pct(c.top10_share)} of the money</>} />
+      <Head title={open ? <>Ten of the {firms.length} company groups received {pct(c.top10_share)} of the money</> : <>{firms.length} company groups received the money. How concentrated is it?</>} />
       <div className="pv-tree">
         <figure style={{ flexGrow: c.top10_share }}>
-          <figcaption>The ten largest</figcaption>
-          <Tiles color={COPPER} ink="#fff" tiles={top.map((f) => ({ key: f.parent, name: short(f.parent), value: f.t1 }))} />
+          <figcaption>{open ? 'The ten largest' : 'Each box is a company group, sized by money'}</figcaption>
+          <Tiles live={open} picked={picked} onPick={pick} color={open ? COPPER : SAND} ink="#fff" tiles={top.map((x) => ({ ...tile(x), name: open ? short(x.parent) : undefined }))} />
         </figure>
         <figure style={{ flexGrow: 1 - c.top10_share }}>
-          <figcaption>{rest.length} other groups</figcaption>
-          <Tiles color={SAND} tiles={rest.map((f) => ({ key: f.parent, value: f.t1 }))} />
+          <figcaption>{open ? `${rest.length} other groups` : '\u00a0'}</figcaption>
+          <Tiles live={open} picked={picked} onPick={pick} color={SAND} tiles={rest.map(tile)} />
         </figure>
       </div>
-      <p className="pv-note">
-        <strong>Turkey</strong> is the largest recipient country: {usdBn(c.turkiye.usd_m)} across {c.turkiye.deals} deals. {c.turkiye_after_2018.deals} of them came after its 2017 soft drinks tax and 2018 advertising limits.
-      </p>
+      <Reveal open={open} onOpen={onOpen} label="Show the ten largest">
+        <p className="pv-note is-two" aria-live="polite">
+          {f ? (
+            <>
+              <strong>{parentName(f.parent)}</strong> {f.t1 >= 1000 ? usdBn(f.t1) : usdM(f.t1, 0)} across {f.n_t1} {f.n_t1 === 1 ? 'deal' : 'deals'}
+              {f.countries.length === 0 ? '' : f.countries.length <= 3 ? `, in ${f.countries.map(countryName).join(', ')}` : `, in ${f.countries.length} countries`}. Lent by {Object.entries(f.lenders).filter(([, v]) => v).map(([k]) => k).join(', ')}.
+            </>
+          ) : (
+            <>
+              <strong>Turkey</strong> is the largest recipient country: {usdBn(c.turkiye.usd_m)} across {c.turkiye.deals} deals. {c.turkiye_after_2018.deals} of them came after its 2017 soft drinks tax and 2018 advertising limits.
+            </>
+          )}
+        </p>
+      </Reveal>
     </div>
   )
 }
 
 /* ---------------------------------------------------------------- 3 regulate */
-export function RegulateSlide({ data }: { data: SiteData }) {
+export function RegulateSlide({ data, open, onOpen }: { data: SiteData } & Step) {
   const r = data.results.h3_did_main
   const g = data.results.h3_did_gdp
   const lv = data.results.h3_did_levels
   return (
     <div className="pv-slide">
-      <Head title="No evidence that lending changes after binding regulation" sub="The test cannot rule out a change either." />
+      <Head
+        title={open ? 'No evidence that lending changes after binding regulation' : 'Does lending change after a country brings in binding regulation?'}
+        sub={open ? 'The test cannot rule out a change either.' : 'Countries whose first binding rule came in 2013–2019, against countries with none'}
+      />
       <div className="pv-charts">
         <DidLines means={data.did.means} groups={r.groups} />
-        <CiBar b={r.value} lo={r.ci[0]} hi={r.ci[1]} p={p2(r.p)} />
+        <Reveal open={open} onOpen={onOpen} label="Show the test result">
+          {open && <CiBar b={r.value} lo={r.ci[0]} hi={r.ci[1]} p={p2(r.p)} />}
+        </Reveal>
       </div>
-      <p className="pv-note">
+      <p className={`pv-note ${open ? '' : 'is-waiting'}`}>
         <strong>Robustness checks</strong> With GDP per capita: {g.value.toFixed(2)} (p = {p2(g.p)}). In dollar levels: −${Math.abs(lv.value).toFixed(0)} (p = {p2(lv.p)}).
       </p>
     </div>
@@ -279,37 +317,39 @@ export function RegulateSlide({ data }: { data: SiteData }) {
 }
 
 /* ---------------------------------------------------------------- 4 push */
-export function PushSlide({ data }: { data: SiteData }) {
+export function PushSlide({ data, open, onOpen }: { data: SiteData } & Step) {
   const c = data.results.computed
   const gm = c.grade_money
   const n = (g: number) => data.firms.filter((f) => f.grade === g).length
   return (
     <div className="pv-slide">
       <Head
-        title={<>{pct(c.coi_share, 0)} of the money went to groups that opposed health rules</>}
-        sub={<>{pct(c.coi_share_cc_own)} if Coca-Cola bottlers are graded individually</>}
+        title={open ? <>{pct(c.coi_share, 0)} of the money went to groups that opposed health rules</> : <>How much of the {usdBn(c.t1_core_usd_m)} went to groups that opposed health rules?</>}
+        sub={open ? <>{pct(c.coi_share_cc_own)} if Coca-Cola bottlers are graded individually</> : 'Each square is US$10 million.'}
       />
       <MoneyGrid
-        label={`Grade 3, ${usdBn(gm[3])}. Grade 2, ${usdBn(gm[2])}. Grade 0, ${usdBn(gm[0])}.`}
-        parts={([3, 2, 0] as const).map((g) => ({ key: String(g), value: gm[g], color: g === 0 ? SAND : gradeColor[g] }))}
+        label={open ? `Grade 3, ${usdBn(gm[3])}. Grade 2, ${usdBn(gm[2])}. Grade 0, ${usdBn(gm[0])}.` : `${usdBn(c.t1_core_usd_m)} in squares of US$10 million.`}
+        parts={([3, 2, 0] as const).map((g) => ({ key: String(g), value: gm[g], color: g === 0 || !open ? SAND : gradeColor[g] }))}
       />
-      <ul className="pv-amounts" style={{ gridTemplateColumns: '1fr 1fr 1fr' }}>
-        <Amount color={gradeColor[3]} n={usdBn(gm[3])}>
-          Took legal action: the Coca-Cola system and Nestlé, both in Mexico
-        </Amount>
-        <Amount color={gradeColor[2]} n={usdBn(gm[2])}>
-          Lobbied, directly or through a trade association: {n(2)} groups
-        </Amount>
-        <Amount color={SAND} n={usdBn(gm[0])}>
-          No evidence of opposition found: {n(0)} groups
-        </Amount>
-      </ul>
+      <Reveal open={open} onOpen={onOpen} label="Show who opposed regulation">
+        <ul className="pv-amounts" style={{ gridTemplateColumns: '1fr 1fr 1fr' }}>
+          <Amount color={gradeColor[3]} n={usdBn(gm[3])}>
+            Took legal action: the Coca-Cola system and Nestlé, both in Mexico
+          </Amount>
+          <Amount color={gradeColor[2]} n={usdBn(gm[2])}>
+            Lobbied, directly or through a trade association: {n(2)} groups
+          </Amount>
+          <Amount color={SAND} n={usdBn(gm[0])}>
+            No evidence of opposition found: {n(0)} groups
+          </Amount>
+        </ul>
+      </Reveal>
     </div>
   )
 }
 
 /* ---------------------------------------------------------------- 5 again */
-export function AgainSlide({ data }: { data: SiteData }) {
+export function AgainSlide({ data, open, onOpen }: { data: SiteData } & Step) {
   const lists = data.exclusion.filter((x) => x.kind === 'lender')
   const rows = [
     { label: 'Tobacco', on: lists.map((x) => x.excludes_tobacco === 1) },
@@ -319,7 +359,7 @@ export function AgainSlide({ data }: { data: SiteData }) {
   ]
   return (
     <div className="pv-slide">
-      <Head title="All ten lenders exclude tobacco. None excludes ultra-processed food." />
+      <Head title={open ? 'All ten lenders exclude tobacco. None excludes ultra-processed food.' : 'All ten lenders exclude tobacco. Do they exclude ultra-processed food?'} />
       <div className="pv-lists-wrap">
         <table className="pv-lists">
           <caption className="sr-only">What each lender’s exclusion list covers</caption>
@@ -334,26 +374,31 @@ export function AgainSlide({ data }: { data: SiteData }) {
             </tr>
           </thead>
           <tbody>
-            {rows.map((r) => (
-              <tr key={r.label}>
-                <th scope="row">{r.label}</th>
-                {r.on.map((on, i) => (
-                  <td key={i}>
-                    <i className={on ? 'is-yes' : 'is-no'} aria-hidden="true" />
-                    <span className="sr-only">{on ? 'Yes' : 'No'}</span>
-                  </td>
-                ))}
-              </tr>
-            ))}
+            {rows.map((row, j) => {
+              const shown = open || j === 0
+              return (
+                <tr key={row.label}>
+                  <th scope="row">{row.label}</th>
+                  {row.on.map((on, i) => (
+                    <td key={i}>
+                      <i className={`${on ? 'is-yes' : 'is-no'} ${shown ? '' : 'is-waiting'}`} style={{ transitionDelay: `${(j - 1) * 260 + i * 45}ms` }} aria-hidden="true" />
+                      <span className="sr-only">{shown ? (on ? 'Yes' : 'No') : 'Not shown yet'}</span>
+                    </td>
+                  ))}
+                </tr>
+              )
+            })}
           </tbody>
         </table>
       </div>
-      <p className="pv-dotkey" aria-hidden="true">
-        <i className="is-yes" /> On the exclusion list <i className="is-no" /> Not on the list
-      </p>
-      <p className="pv-note">
-        <strong>Precedent</strong> The World Bank Group stopped lending for tobacco in 1991.
-      </p>
+      <Reveal open={open} onOpen={onOpen} label="Show the other products">
+        <p className="pv-dotkey" aria-hidden="true">
+          <i className="is-yes" /> On the exclusion list <i className="is-no" /> Not on the list
+        </p>
+        <p className="pv-note">
+          <strong>Precedent</strong> The World Bank Group stopped lending for tobacco in 1991.
+        </p>
+      </Reveal>
     </div>
   )
 }

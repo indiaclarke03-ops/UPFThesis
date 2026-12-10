@@ -109,7 +109,7 @@ test('present: every section renders, passes axe, and keeps the guardrails', asy
     await page.waitForTimeout(1800) // let entrance animations finish before checking contrast
     await expect(page.locator(`#p-${s} [data-slide-h]`)).toBeVisible()
     // readable from a projector: nothing under 26px on the 900px grid (body text is 30px = 18pt), nothing spilling out
-    const bad = await page.locator(`#p-${s} .ps-canvas`).evaluate((root) => {
+    const check = () => page.locator(`#p-${s} .ps-canvas`).evaluate((root) => {
       const out: string[] = []
       const box = root.getBoundingClientRect()
       const k = box.width / 1600
@@ -127,7 +127,17 @@ test('present: every section renders, passes axe, and keeps the guardrails', asy
       }
       return out
     })
-    expect(bad, s).toEqual([])
+    expect(await check(), s).toEqual([])
+    // findings open on a first look; the button reveals the rest
+    const show = page.locator(`#p-${s} .pv-show`)
+    expect(await show.count(), s).toBe(['lenders', 'firms', 'regulate', 'push', 'again'].includes(s) ? 1 : 0)
+    if (await show.count()) {
+      const before = await page.locator(`#p-${s} [data-slide-h]`).innerText()
+      await show.click()
+      await page.waitForTimeout(2200)
+      expect(await page.locator(`#p-${s} [data-slide-h]`).innerText()).not.toBe(before)
+      expect(await check(), `${s} revealed`).toEqual([])
+    }
   }
   const res = await new AxeBuilder({ page }).analyze()
   const serious = res.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
@@ -146,6 +156,7 @@ test('present: a loop part scrolls to its section and back to the loop', async (
   await page.waitForTimeout(1000) // let the deep-link jump settle
   await loop.getByRole('button', { name: /Governments regulate/ }).click()
   await expect(page.locator('#p-regulate [data-slide-h]')).toBeInViewport({ ratio: 0.99 })
+  await page.keyboard.press('ArrowRight') // reveals the result before moving on
   await expect(page.getByRole('img', { name: /95% CI −0\.69 to \+3\.13.*p = 0\.21/ })).toBeVisible()
   await page.locator('#p-regulate').getByRole('button', { name: /Back to the loop/i }).click()
   await expect(loop.getByRole('heading', { name: /reinforcing loop/i })).toBeInViewport()

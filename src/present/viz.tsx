@@ -20,27 +20,29 @@ export interface Part {
   key: string
   value: number
   color: string
+  hidden?: boolean
 }
 
 /**
  * The whole US$6.43bn as squares of US$10m, coloured by part. The last part
- * takes the rounding, so the squares always add up to the total.
+ * takes the rounding, so the squares always add up to the total. A part can be
+ * hidden or recoloured between steps; the change sweeps left to right.
  */
 export function MoneyGrid({ parts, label }: { parts: Part[]; label: string }) {
   const total = Math.round(parts.reduce((s, p) => s + p.value, 0) / 10)
-  const fills: string[] = []
+  const fills: Part[] = []
   parts.forEach((p, i) => {
     const n = i === parts.length - 1 ? total - fills.length : Math.round(p.value / 10)
-    for (let j = 0; j < n; j++) fills.push(p.color)
+    for (let j = 0; j < n; j++) fills.push(p)
   })
   const rows = Math.ceil(total / SQ.cols)
   const cols = Array.from({ length: SQ.cols }, (_, c) => fills.slice(c * rows, (c + 1) * rows))
   return (
     <svg className="pv-squares" viewBox={`0 0 ${SQ.cols * SQ.pitch - (SQ.pitch - SQ.size)} ${rows * SQ.pitch - (SQ.pitch - SQ.size)}`} role="img" aria-label={label}>
       {cols.map((col, c) => (
-        <g key={c} className="pv-squares-col" style={{ animationDelay: `${c * 22}ms` }}>
-          {col.map((fill, r) => (
-            <rect key={r} x={c * SQ.pitch} y={r * SQ.pitch} width={SQ.size} height={SQ.size} rx={2} fill={fill} />
+        <g key={c} className="pv-squares-col">
+          {col.map((part, r) => (
+            <rect key={r} x={c * SQ.pitch} y={r * SQ.pitch} width={SQ.size} height={SQ.size} rx={2} style={{ fill: part.color, opacity: part.hidden ? 0 : 1, transitionDelay: `${c * 24}ms` }} />
           ))}
         </g>
       ))}
@@ -50,12 +52,15 @@ export function MoneyGrid({ parts, label }: { parts: Part[]; label: string }) {
 
 export interface Tile {
   key: string
+  /** full name, for screen readers */
+  label: string
+  /** printed on the tile */
   name?: string
   value: number
 }
 
 /** Rectangles sized by money, filling their box. */
-export function Tiles({ tiles, color, ink }: { tiles: Tile[]; color: string; ink?: string }) {
+export function Tiles({ tiles, color, ink, live, picked, onPick }: { tiles: Tile[]; color: string; ink?: string; live: boolean; picked: string | null; onPick: (key: string) => void }) {
   const [ref, box] = useSize<HTMLDivElement>()
   const root = hierarchy<{ children?: Tile[]; value?: number }>({ children: tiles }).sum((d) => (d as Tile).value ?? 0)
   const leaves = box.width > 0 ? treemap<{ children?: Tile[]; value?: number }>().size([box.width, box.height]).tile(treemapSquarify.ratio(1)).paddingInner(5).round(true)(root).leaves() : []
@@ -64,13 +69,18 @@ export function Tiles({ tiles, color, ink }: { tiles: Tile[]; color: string; ink
       {leaves.map((l, i) => {
         const t = l.data as Tile
         return (
-          <div
+          <button
             key={t.key}
-            className={`pv-tile ${t.name ? 'has-name' : ''}`}
-            style={{ left: l.x0, top: l.y0, width: l.x1 - l.x0, height: l.y1 - l.y0, background: color, color: ink, animationDelay: `${Math.min(i, 30) * 35}ms` }}
+            type="button"
+            className={`pv-tile ${t.name ? 'has-name' : ''} ${picked === t.key ? 'is-picked' : ''}`}
+            style={{ left: l.x0, top: l.y0, width: l.x1 - l.x0, height: l.y1 - l.y0, background: color, color: ink, transitionDelay: `${Math.min(i, 30) * 40}ms` }}
+            disabled={!live}
+            aria-label={t.name ? undefined : t.label}
+            aria-pressed={picked === t.key}
+            onClick={() => onPick(t.key)}
           >
             {t.name}
-          </div>
+          </button>
         )
       })}
     </div>
